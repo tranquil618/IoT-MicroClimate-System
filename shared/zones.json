@@ -1,0 +1,118 @@
+{
+  "project": "基于 MQTT 的区域微气候（温/湿/气压）分布式监测与智能预测系统",
+  "topic_prefix": "microclimate",
+  "map_viewbox": {
+    "width": 800,
+    "height": 500
+  },
+  "metrics": {
+    "temperature": { "label": "温度", "unit": "℃" },
+    "humidity": { "label": "相对湿度", "unit": "RH%" },
+    "pressure": { "label": "大气压强", "unit": "hPa" }
+  },
+  "zones": [
+    {
+      "zone_id": "Zone_A",
+      "name": "安楼北侧基准站",
+      "area": "教学科研区",
+      "description": "100% 原始实测气象数据包基准节点",
+      "x": 270,
+      "y": 190,
+      "lat": 31.2856,
+      "lng": 121.2148,
+      "offsets": {
+        "temperature": 0.0,
+        "humidity": 0.0,
+        "pressure": 0.0,
+        "noise_scale": 0.0
+      }
+    },
+    {
+      "zone_id": "Zone_B",
+      "name": "生态温室实验站",
+      "area": "南侧绿地与大棚区",
+      "description": "半封闭微气候节点（温度偏高、湿度偏高）",
+      "x": 540,
+      "y": 330,
+      "lat": 31.2829,
+      "lng": 121.2175,
+      "offsets": {
+        "temperature": 3.5,
+        "humidity": 6.0,
+        "pressure": -0.5,
+        "noise_scale": 0.25
+      }
+    },
+    {
+      "zone_id": "Zone_C",
+      "name": "博楼屋顶气象站",
+      "area": "高层开阔通风区",
+      "description": "高海拔开阔节点（温度略低、气压略低、通风较干）",
+      "x": 560,
+      "y": 140,
+      "lat": 31.2872,
+      "lng": 121.2182,
+      "offsets": {
+        "temperature": -1.2,
+        "humidity": -5.0,
+        "pressure": -1.8,
+        "noise_scale": 0.2
+      }
+    }
+  ],
+  "alert_rules": {
+    "single": [
+      {
+        "rule_code": "LOW_TEMP",
+        "metric": "temperature",
+        "operator": "<=",
+        "threshold": 0.0,
+        "level": "warning",
+        "title": "低温霜冻预警"
+      },
+      {
+        "rule_code": "HIGH_TEMP",
+        "metric": "temperature",
+        "operator": ">=",
+        "threshold": 22.0,
+        "level": "warning",
+        "title": "高温偏热提示"
+      },
+      {
+        "rule_code": "HIGH_HUMIDITY",
+        "metric": "humidity",
+        "operator": ">=",
+        "threshold": 92.0,
+        "level": "warning",
+        "title": "高湿凝露预警"
+      },
+      {
+        "rule_code": "LOW_HUMIDITY",
+        "metric": "humidity",
+        "operator": "<=",
+        "threshold": 30.0,
+        "level": "info",
+        "title": "空气干燥提示"
+      },
+      {
+        "rule_code": "LOW_PRESSURE",
+        "metric": "pressure",
+        "operator": "<=",
+        "threshold": 995.0,
+        "level": "warning",
+        "title": "低气压异常预警"
+      }
+    ],
+    "composite": [
+      {
+        "rule_code": "STORM_PRECURSOR",
+        "level": "critical",
+        "title": "强降水/天气突变前兆",
+        "conditions": [
+          { "metric": "pressure", "operator": "<=", "threshold": 998.0 },
+          { "metric": "humidity", "operator": ">=", "threshold": 85.0 }
+        ]
+      }
+    ]
+  }
+}

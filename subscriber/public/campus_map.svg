@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0f172a" />
+      <stop offset="100%" stop-color="#1e293b" />
+    </linearGradient>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#334155" stroke-width="0.6" opacity="0.45"/>
+    </pattern>
+  </defs>
+
+  <!-- Campus Base Canvas -->
+  <rect width="800" height="500" fill="url(#bgGrad)" rx="12" />
+  <rect width="800" height="500" fill="url(#grid)" rx="12" />
+
+  <!-- Roads -->
+  <path d="M 40 265 L 760 265" stroke="#475569" stroke-width="10" stroke-linecap="round" opacity="0.7" />
+  <path d="M 410 40 L 410 460" stroke="#475569" stroke-width="10" stroke-linecap="round" opacity="0.7" />
+
+  <!-- Zone A: 安楼教学科研区 (center around 270, 190) -->
+  <g name="Zone_A">
+    <rect x="120" y="95" width="240" height="140" rx="14" fill="#1e3a5f" stroke="#38bdf8" stroke-width="2" opacity="0.85" />
+    <text x="145" y="130" fill="#bae6fd" font-size="16" font-weight="600">安楼 · 教学科研区</text>
+    <text x="145" y="152" fill="#7dd3fc" font-size="12">Zone_A 基准监测站 (270, 190)</text>
+  </g>
+
+  <!-- Zone C: 博楼屋顶通风区 (center around 560, 140) -->
+  <g name="Zone_C">
+    <rect x="455" y="70" width="245" height="150" rx="14" fill="#312e81" stroke="#818cf8" stroke-width="2" opacity="0.85" />
+    <text x="480" y="105" fill="#e0e7ff" font-size="16" font-weight="600">博楼 · 屋顶气象区</text>
+    <text x="480" y="127" fill="#a5b4fc" font-size="12">Zone_C 高层通风站 (560, 140)</text>
+  </g>
+
+  <!-- Zone B: 生态温室与绿地 (center around 540, 330) -->
+  <g name="Zone_B">
+    <rect x="455" y="290" width="245" height="150" rx="14" fill="#14532d" stroke="#4ade80" stroke-width="2" opacity="0.85" />
+    <text x="480" y="325" fill="#dcfce7" font-size="16" font-weight="600">生态温室 · 南侧绿地</text>
+    <text x="480" y="347" fill="#86efac" font-size="12">Zone_B 温室微气候站 (540, 330)</text>
+  </g>
+
+  <!-- Campus Lake / Park landmark (decorative) -->
+  <ellipse cx="235" cy="365" rx="115" ry="62" fill="#0c4a6e" stroke="#0ea5e9" stroke-width="1.5" opacity="0.65" />
+  <text x="195" y="370" fill="#7dd3fc" font-size="14" opacity="0.85">同心河 / 中心绿地</text>
+
+  <!-- Map Legend -->
+  <text x="24" y="34" fill="#94a3b8" font-size="13">嘉定校区智慧微气候离线平面图 (viewBox 800×500)</text>
+</svg>

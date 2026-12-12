@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.venv/
+venv/
+env/
+build/
+dist/
+*.egg-info/
+*.spec.bak
+
+# SQLite runtime data
+*.db
+*.db-journal
+*.sqlite
+*.sqlite3
+
+# Node / Frontend
+subscriber/node_modules/
+subscriber/dist/
+.vite/
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.log
