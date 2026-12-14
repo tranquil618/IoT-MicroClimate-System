@@ -1,0 +1,765 @@
+/* Beautiful UI — Crafted primitives for AirJelly Team
+ * Directly aligned with CDI-Pedestal / Action Viewer Beautiful UI tokens:
+ * Cool near-white canvas, pure white surfaces, crisp hairline rings,
+ * single-digit-opacity layered shadows, neutral ink ramp, restrained semantic accents.
+ */
+
+.bui {
+  --b-page: oklch(0.985 0.001 286.376);
+  --b-canvas: oklch(0.961 0.002 247.84);
+  --b-surface: oklch(1 0 0);
+  --b-inset: oklch(0.979 0.002 247.839);
+  --b-hover: oklch(0.968 0.002 247.839);
+  --b-hover-2: oklch(0.933 0.003 247.86);
+
+  --b-ink: oklch(0.22 0.006 258.361);
+  --b-ink-2: oklch(0.49 0.01 264.477);
+  --b-ink-3: oklch(0.67 0.009 264.505);
+
+  --b-line: oklch(0.938 0.003 264.542);
+  --b-line-strong: oklch(0.895 0.005 258.326);
+  --b-line-soft: oklch(0.962 0.002 264.542);
+
+  /* Brand & semantic accents — used sparingly */
+  --b-brand: #08bde8;
+  --b-brand-ink: #0369a1;
+  --b-brand-tint: rgba(8, 189, 232, 0.10);
+
+  --b-green: oklch(0.57 0.155 150.883);
+  --b-green-tint: oklch(0.958 0.02 159.118);
+  --b-orange: oklch(0.64 0.175 49.902);
+  --b-orange-tint: oklch(0.964 0.024 67.581);
+  --b-red: oklch(0.58 0.19 23.042);
+  --b-red-tint: oklch(0.956 0.02 17.462);
+  --b-gold: oklch(0.64 0.15 78);
+  --b-gold-tint: oklch(0.968 0.03 85);
+  --b-purple: oklch(0.54 0.16 292);
+  --b-purple-tint: oklch(0.962 0.02 292);
+
+  --b-shadow-hairline: 0 0 0 1px var(--b-line);
+  --b-shadow-btn:
+    0 0 0 1px var(--b-line-strong),
+    0 1px 1px oklch(0 0 0 / 0.04),
+    0 2px 4px oklch(0 0 0 / 0.03);
+  --b-shadow-card:
+    0 0 0 1px var(--b-line),
+    0 1px 2px oklch(0 0 0 / 0.04),
+    0 3px 10px oklch(0 0 0 / 0.03);
+  --b-shadow-raised:
+    0 0 0 1px var(--b-line),
+    0 2px 6px oklch(0 0 0 / 0.05),
+    0 10px 24px oklch(0 0 0 / 0.06);
+  --b-shadow-overlay:
+    0 0 0 1px var(--b-line-strong),
+    0 8px 20px oklch(0 0 0 / 0.08),
+    0 24px 56px oklch(0 0 0 / 0.14);
+
+  --b-r-chip: 6px;
+  --b-r-control: 8px;
+  --b-r-card: 10px;
+  --b-r-window: 14px;
+  --b-ease: cubic-bezier(0.23, 1, 0.32, 1);
+
+  font-family: "Inter", ui-sans-serif, -apple-system, BlinkMacSystemFont, "PingFang SC", system-ui, sans-serif;
+  font-feature-settings: "cv11", "ss01";
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--b-ink);
+  -webkit-font-smoothing: antialiased;
+  box-sizing: border-box;
+}
+
+.bui *, .bui *::before, .bui *::after {
+  box-sizing: border-box;
+}
+
+/* ── GlideMenu (floating hover highlight) ──────────────── */
+.bui-glide {
+  position: relative;
+}
+
+.bui-glide-highlight {
+  position: absolute;
+  left: 4px;
+  right: 4px;
+  border-radius: var(--b-r-control);
+  background: var(--b-hover);
+  pointer-events: none;
+  will-change: top, height, opacity;
+  transition:
+    top 220ms var(--b-ease),
+    height 220ms var(--b-ease),
+    opacity 150ms ease;
+}
+
+/* ── GPU Segmented Control ─────────────────────────────── */
+.bui-segments {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  height: 32px;
+  padding: 2px;
+  border-radius: 999px;
+  background: var(--b-canvas);
+  box-shadow: var(--b-shadow-hairline);
+  user-select: none;
+}
+
+.bui-segments-sm {
+  height: 28px;
+}
+
+.bui-segments-thumb {
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  left: 0;
+  border-radius: 999px;
+  background: var(--b-surface);
+  box-shadow: var(--b-shadow-btn);
+  pointer-events: none;
+  will-change: transform, width;
+}
+
+.bui-segments-thumb.is-animated {
+  transition: transform 260ms var(--b-ease), width 260ms var(--b-ease);
+}
+
+.bui-segments button {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  border: 0;
+  background: transparent;
+  color: var(--b-ink-3);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1;
+  padding: 0 12px;
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color 150ms ease;
+}
+
+.bui-segments-sm button {
+  font-size: 12px;
+  padding: 0 10px;
+}
+
+.bui-segments button[aria-pressed="true"],
+.bui-segments button[aria-selected="true"] {
+  color: var(--b-ink);
+}
+
+.bui-segments button:hover:not([aria-pressed="true"]):not([aria-selected="true"]) {
+  color: var(--b-ink-2);
+}
+
+/* ── Buttons ───────────────────────────────────────────── */
+.bui-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 13px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--b-surface);
+  color: var(--b-ink);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: var(--b-shadow-btn);
+  transition: background-color 140ms var(--b-ease), box-shadow 140ms var(--b-ease), transform 140ms var(--b-ease), opacity 140ms;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.bui-btn:hover:not(:disabled) {
+  background: var(--b-hover);
+}
+
+.bui-btn:active:not(:disabled) {
+  transform: scale(0.965);
+}
+
+.bui-btn:focus-visible {
+  outline: 2px solid var(--b-brand);
+  outline-offset: 2px;
+}
+
+.bui-btn:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+}
+
+.bui-btn-sm {
+  height: 28px;
+  padding: 0 11px;
+  font-size: 12px;
+}
+
+.bui-btn-xs {
+  height: 24px;
+  padding: 0 9px;
+  font-size: 11.5px;
+}
+
+.bui-btn-icon {
+  width: 30px;
+  height: 30px;
+  padding: 0;
+}
+
+.bui-btn-icon.bui-btn-sm {
+  width: 26px;
+  height: 26px;
+}
+
+.bui-btn-icon.bui-btn-xs {
+  width: 24px;
+  height: 24px;
+}
+
+.bui-btn-block {
+  width: 100%;
+}
+
+.bui-btn-primary {
+  background: var(--b-ink);
+  color: #ffffff;
+  box-shadow:
+    0 0 0 1px oklch(0.18 0.006 258),
+    0 1px 2px oklch(0 0 0 / 0.14),
+    0 4px 10px oklch(0 0 0 / 0.08);
+}
+
+.bui-btn-primary:hover:not(:disabled) {
+  background: oklch(0.16 0.006 258);
+}
+
+.bui-btn-primary:disabled {
+  background: var(--b-canvas);
+  color: var(--b-ink-3);
+  box-shadow: var(--b-shadow-hairline);
+  opacity: 1;
+}
+
+.bui-btn-ghost {
+  background: transparent;
+  box-shadow: none;
+  color: var(--b-ink-2);
+}
+
+.bui-btn-ghost:hover:not(:disabled) {
+  background: var(--b-hover);
+  color: var(--b-ink);
+}
+
+.bui-btn-danger {
+  color: var(--b-red);
+  background: var(--b-surface);
+}
+
+.bui-btn-danger:hover:not(:disabled) {
+  background: var(--b-red-tint);
+}
+
+.bui-btn-primary.bui-btn-danger {
+  background: var(--b-red);
+  color: #ffffff;
+  box-shadow:
+    0 0 0 1px color-mix(in oklch, var(--b-red) 85%, black),
+    0 1px 2px oklch(0 0 0 / 0.14);
+}
+
+.bui-btn-primary.bui-btn-danger:hover:not(:disabled) {
+  background: color-mix(in oklch, var(--b-red) 90%, black);
+}
+
+.bui-btn-ghost.bui-btn-danger {
+  background: transparent;
+  box-shadow: none;
+  color: var(--b-red);
+}
+
+.bui-btn-ghost.bui-btn-danger:hover:not(:disabled) {
+  background: var(--b-red-tint);
+}
+
+/* ── Inputs, Textareas & Native Selects ────────────────── */
+.bui-input-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  width: 100%;
+  min-width: 0;
+  height: 34px;
+  border-radius: var(--b-r-control);
+  background: var(--b-surface);
+  box-shadow:
+    0 0 0 1px var(--b-line-strong),
+    inset 0 1px 1px oklch(0 0 0 / 0.03);
+  transition: box-shadow 140ms var(--b-ease);
+}
+
+.bui-input-wrap:focus-within {
+  box-shadow:
+    0 0 0 1.5px var(--b-brand),
+    0 0 0 4px var(--b-brand-tint);
+}
+
+.bui-input-wrap.is-disabled {
+  background: var(--b-inset);
+  opacity: 0.72;
+}
+
+.bui-input-prefix {
+  display: inline-flex;
+  align-items: center;
+  padding-left: 10px;
+  color: var(--b-ink-3);
+  flex: none;
+}
+
+.bui-input-wrap .bui-input-inner {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  background: transparent;
+  color: var(--b-ink);
+  font: inherit;
+  font-size: 13px;
+  padding: 0 10px;
+  outline: none;
+}
+
+.bui-input-clear {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  margin-right: 6px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--b-ink-3);
+  cursor: pointer;
+  flex: none;
+  transition: background-color 120ms ease, color 120ms ease;
+}
+
+.bui-input-clear:hover {
+  background: var(--b-hover-2);
+  color: var(--b-ink);
+}
+
+.bui-input,
+.bui-textarea,
+.bui-select {
+  width: 100%;
+  flex: none;
+  border: 0;
+  border-radius: var(--b-r-control);
+  background: var(--b-surface);
+  color: var(--b-ink);
+  font: inherit;
+  font-size: 13px;
+  padding: 0 11px;
+  height: 34px;
+  min-height: 34px;
+  box-shadow:
+    0 0 0 1px var(--b-line-strong),
+    inset 0 1px 1px oklch(0 0 0 / 0.03);
+  transition: box-shadow 140ms var(--b-ease);
+  outline: none;
+}
+
+.bui-textarea {
+  height: auto;
+  min-height: 76px;
+  padding: 9px 11px;
+  line-height: 1.55;
+  resize: vertical;
+}
+
+.bui-input:focus,
+.bui-textarea:focus,
+.bui-select:focus {
+  box-shadow:
+    0 0 0 1.5px var(--b-brand),
+    0 0 0 4px var(--b-brand-tint);
+}
+
+.bui-input:disabled,
+.bui-textarea:disabled,
+.bui-select:disabled {
+  background: var(--b-inset);
+  color: var(--b-ink-3);
+  cursor: not-allowed;
+}
+
+.bui-input::placeholder,
+.bui-textarea::placeholder,
+.bui-input-inner::placeholder {
+  color: var(--b-ink-3);
+}
+
+.bui-textarea-box {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
+.bui-textarea-count {
+  align-self: flex-end;
+  margin-top: 4px;
+  font-size: 11.5px;
+  color: var(--b-ink-3);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── Cards ─────────────────────────────────────────────── */
+.bui-card {
+  background: var(--b-surface);
+  border-radius: var(--b-r-card);
+  box-shadow: var(--b-shadow-card);
+  overflow: hidden;
+}
+
+.bui-card-interactive {
+  transition: box-shadow 160ms var(--b-ease), transform 160ms var(--b-ease), background-color 160ms var(--b-ease);
+  cursor: pointer;
+}
+
+.bui-card-interactive:hover {
+  box-shadow: var(--b-shadow-raised);
+}
+
+.bui-card-interactive:focus-visible {
+  outline: 2px solid var(--b-brand);
+  outline-offset: 2px;
+}
+
+.bui-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 13px 18px;
+  border-bottom: 1px dashed var(--b-line);
+}
+
+.bui-card-title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--b-ink);
+}
+
+.bui-card-extra {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--b-ink-3);
+  flex-shrink: 0;
+}
+
+.bui-card-body {
+  padding: 16px 18px;
+}
+
+.bui-card-sm .bui-card-header {
+  padding: 11px 16px;
+}
+
+.bui-card-sm .bui-card-body {
+  padding: 14px 16px;
+}
+
+/* ── Badges & Chips ────────────────────────────────────── */
+.bui-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: var(--b-r-chip);
+  font-size: 11.5px;
+  font-weight: 500;
+  background: var(--b-canvas);
+  color: var(--b-ink-2);
+  white-space: nowrap;
+}
+
+.bui-badge-green {
+  background: var(--b-green-tint);
+  color: var(--b-green);
+}
+
+.bui-badge-orange {
+  background: var(--b-orange-tint);
+  color: var(--b-orange);
+}
+
+.bui-badge-brand,
+.bui-badge-blue {
+  background: var(--b-brand-tint);
+  color: var(--b-brand-ink);
+}
+
+.bui-badge-gold {
+  background: var(--b-gold-tint);
+  color: var(--b-gold);
+}
+
+.bui-badge-red {
+  background: var(--b-red-tint);
+  color: var(--b-red);
+}
+
+.bui-badge-purple {
+  background: var(--b-purple-tint);
+  color: var(--b-purple);
+}
+
+/* ── Modal & Drawer Overlays ───────────────────────────── */
+.bui-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1500;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: oklch(0.18 0.006 258 / 0.28);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  animation: bui-fade-in 180ms var(--b-ease) both;
+}
+
+.bui-backdrop[data-state="closed"] {
+  pointer-events: none;
+  animation: bui-fade-out 160ms var(--b-ease) both;
+}
+
+.bui-modal {
+  position: relative;
+  width: min(520px, calc(100vw - 32px));
+  max-height: calc(100dvh - 40px);
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--b-r-window);
+  background: var(--b-surface);
+  color: var(--b-ink);
+  box-shadow: var(--b-shadow-overlay);
+  overflow: hidden;
+  animation: bui-modal-in 210ms var(--b-ease) both;
+}
+
+.bui-backdrop[data-state="closed"] .bui-modal {
+  animation: bui-modal-out 160ms var(--b-ease) both;
+}
+
+.bui-drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1500;
+  display: flex;
+  justify-content: flex-end;
+  background: oklch(0.18 0.006 258 / 0.24);
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+  animation: bui-fade-in 180ms var(--b-ease) both;
+}
+
+.bui-drawer-backdrop[data-state="closed"] {
+  pointer-events: none;
+  animation: bui-fade-out 180ms var(--b-ease) both;
+}
+
+.bui-drawer {
+  position: relative;
+  width: min(640px, 100vw);
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: var(--b-surface);
+  color: var(--b-ink);
+  box-shadow: var(--b-shadow-overlay);
+  animation: bui-drawer-in 240ms var(--b-ease) both;
+}
+
+.bui-drawer-backdrop[data-state="closed"] .bui-drawer {
+  animation: bui-drawer-out 180ms var(--b-ease) both;
+}
+
+.bui-dialog-header {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 20px;
+  border-bottom: 1px dashed var(--b-line);
+}
+
+.bui-dialog-title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  color: var(--b-ink);
+  min-width: 0;
+  flex: 1;
+}
+
+.bui-dialog-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--b-ink-3);
+  cursor: pointer;
+  flex: none;
+  transition: background-color 140ms var(--b-ease), color 140ms var(--b-ease);
+}
+
+.bui-dialog-close:hover:not(:disabled) {
+  background: var(--b-hover);
+  color: var(--b-ink);
+}
+
+.bui-dialog-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 18px 20px;
+}
+
+.bui-dialog-footer {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 12px 20px;
+  border-top: 1px solid var(--b-line-soft);
+  background: var(--b-inset);
+}
+
+/* ── Layout Helpers ────────────────────────────────────── */
+.bui-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+}
+
+.bui-stack-lg {
+  gap: 18px;
+}
+
+.bui-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.bui-muted {
+  color: var(--b-ink-2);
+  font-size: 13px;
+}
+
+.bui-subtle {
+  color: var(--b-ink-3);
+  font-size: 12.5px;
+}
+
+@keyframes bui-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes bui-fade-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+@keyframes bui-fade-up {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes bui-fade-down {
+  from { opacity: 1; transform: translateY(0); }
+  to { opacity: 0; transform: translateY(8px); }
+}
+
+@keyframes bui-pop-in {
+  from { opacity: 0; transform: translateY(4px) scale(0.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes bui-pop-out {
+  from { opacity: 1; transform: translateY(0) scale(1); }
+  to { opacity: 0; transform: translateY(4px) scale(0.97); }
+}
+
+@keyframes bui-tooltip-in {
+  from { opacity: 0; transform: translateX(-50%) translateY(4px) scale(0.96); }
+  to { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); }
+}
+
+@keyframes bui-tooltip-out {
+  from { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); }
+  to { opacity: 0; transform: translateX(-50%) translateY(4px) scale(0.96); }
+}
+
+@keyframes bui-popover-in {
+  from { opacity: 0; transform: translateY(-50%) translateX(-4px) scale(0.97); }
+  to { opacity: 1; transform: translateY(-50%) translateX(0) scale(1); }
+}
+
+@keyframes bui-popover-out {
+  from { opacity: 1; transform: translateY(-50%) translateX(0) scale(1); }
+  to { opacity: 0; transform: translateY(-50%) translateX(-4px) scale(0.97); }
+}
+
+@keyframes bui-modal-in {
+  from { opacity: 0; transform: translateY(10px) scale(0.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes bui-modal-out {
+  from { opacity: 1; transform: translateY(0) scale(1); }
+  to { opacity: 0; transform: translateY(8px) scale(0.97); }
+}
+
+@keyframes bui-drawer-in {
+  from { opacity: 0; transform: translateX(28px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes bui-drawer-out {
+  from { opacity: 1; transform: translateX(0); }
+  to { opacity: 0; transform: translateX(28px); }
+}

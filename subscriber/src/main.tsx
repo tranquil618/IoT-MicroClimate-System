@@ -1,33 +1,31 @@
-import { Button } from '@/components/ui/notchset/button'
-import { Badge } from '@/components/ui/notchset/badge'
-import { Checkbox } from '@/components/ui/notchset/checkbox'
-import { Input } from '@/components/ui/notchset/input'
-import {
-  Dialog,
-  DialogHeader,
-  DialogContent,
-  DialogTitle,
-  DialogDescription,
-} from '@/components/ui/notchset/dialog'
-import { MetricCard, MetricSparkline } from '@/components/ui/notchset/metric-card'
-import './theme.css'
-import { useState } from 'react'
-import { createRoot } from 'react-dom/client'
-import {
-  CloudSun,
-  Settings2,
-  MapPin,
-  Radio,
-  ChartSpline,
-  Grid2X2,
-  Bell,
-  Plus,
-  X,
-  TriangleAlert,
-} from 'lucide-react'
 import { zones, keys, metrics, topics, prefix, matches, type Metric } from './data'
 import { useMonitor, type Connection } from './useMonitor'
 import { Trend } from './components/Trend'
+import { useState } from 'react'
+import { createRoot } from 'react-dom/client'
+import { BuiBadge, BuiCard, BuiButton, BuiInput, BuiModal } from './beautiful/primitives'
+import { GlideMenu } from './beautiful/GlideMenu'
+import { SegmentedControl } from './beautiful/SegmentedControl'
+import { IconTool, IconPlus, IconClose, IconClock, IconAlertCircle, IconCheckCircle } from './beautiful/icons'
+import { CloudSun, Thermometer, Droplets, Gauge } from 'lucide-react'
+import './beautiful/beautiful.css'
+import './style.css'
+
+const sensorIcons = [Thermometer, Droplets, Gauge]
+function Spark({ values }: { values: number[] }) {
+  if (values.length < 2) return null
+  const min = Math.min(...values)
+  const range = Math.max(...values) - min || 1
+  const points = values
+    .map((v, i) => (i * 90) / (values.length - 1) + ',' + (31 - (28 * (v - min)) / range))
+    .join(' ')
+  return (
+    <svg aria-hidden className="spark" viewBox="0 0 90 36">
+      <polygon points={'0,36 ' + points + ' 90,36'} fill="currentColor" opacity=".08" />
+      <polyline points={points} fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" />
+    </svg>
+  )
+}
 declare const __MAP__: string
 const labels = ['温度', '湿度', '气压', '告警', '节点状态']
 const levels: Record<string, string> = {
@@ -60,184 +58,175 @@ function Board({ conn, configure }: { conn: Connection; configure: () => void })
       .trim()
       .split('/')
       .every((s, i, a) => s === '+' || (s === '#' && i === a.length - 1) || !/[+#]/.test(s))
+  function levelOf(zoneId: string) {
+    const node = d.nodes[zoneId]
+    return node?.status === 'offline' || (!conn.mock && d.status !== '已连接')
+      ? 'offline'
+      : node?.alert_level || 'normal'
+  }
   return (
-    <>
-      <header>
-        <div className="bar">
-          <div className="brand">
-            <span>
-              <CloudSun size={25} />
-            </span>
-            <h1>微气候监测与预测</h1>
-            <small>嘉定校区</small>
-          </div>
-          <div className="actions">
-            <Badge tone={conn.mock ? 'review' : d.status === '已连接' ? 'ready' : 'attention'}>
-              {conn.mock ? '模拟演示' : 'MQTT ' + d.status}
-            </Badge>
-            {!conn.mock && <small>API {d.apiState}</small>}
-            <Button variant="outline" onClick={configure}>
-              <Settings2 size={16} />
-              连接设置
-            </Button>
-          </div>
+    <div className="bui workspace">
+      <aside>
+        <div className="brand">
+          <CloudSun size={27} strokeWidth={1.7} />
+          微气候<span>嘉定校区</span>
         </div>
-      </header>
-      <main>
-        <aside>
-          <section>
-            <h2>
-              <MapPin />
-              监测站分布<small>3 个站点</small>
-            </h2>
-            <div className="map" style={{ backgroundImage: 'url(' + __MAP__ + ')' }}>
-              {zones.map((z, i) => {
-                const node = d.nodes[z.zone_id]
-                const level =
-                  node?.status === 'offline' || (!conn.mock && d.status !== '已连接')
-                    ? 'offline'
-                    : node?.alert_level || 'normal'
-                return (
-                  <button
-                    key={z.zone_id}
-                    aria-pressed={i === index}
-                    title={z.name + ' · ' + levels[level]}
-                    style={{ left: (node?.x ?? z.x) / 8 + '%', top: (node?.y ?? z.y) / 5 + '%' }}
-                    onClick={() => setIndex(i)}
-                  >
-                    <i className={level} />
-                    {['安楼北侧', '生态温室', '博楼屋顶'][i]}
-                  </button>
-                )
-              })}
-            </div>
-            <div className="legend">
-              {Object.entries(levels).map(([k, v]) => (
-                <span key={k}>
-                  <i className={k} />
-                  {v}
-                </span>
-              ))}
-            </div>
-          </section>
-          <section>
-            <h2>
-              <Radio />
-              主题订阅<small>{filters.length} 项已选</small>
-            </h2>
-            <div className="stats">
-              <div>
-                接收消息
-                <b>
-                  {d.count} <small>条</small>
-                </b>
-              </div>
-              <div>
-                订阅往返延迟
-                <b>
-                  {d.latency ?? '—'} <small>ms</small>
-                </b>
-              </div>
-            </div>
-            {d.error && <p>{d.error}</p>}
+        <div className="stations">
+          <h3>监测站点</h3>
+          <GlideMenu>
+            {zones.map((z, i) => (
+              <button key={z.zone_id} data-glide-row aria-pressed={index === i} onClick={() => setIndex(i)}>
+                <i className={levelOf(z.zone_id)} />
+                {d.nodes[z.zone_id]?.name || z.name}
+                <small>{z.zone_id.slice(-1)}</small>
+              </button>
+            ))}
+          </GlideMenu>
+        </div>
+        <div className="subscriptions">
+          <h3>
+            主题订阅 <span>{filters.length} 项已选</span>
+          </h3>
+          <GlideMenu>
             {topics.map((t, i) => (
-              <label className="topic" key={t}>
-                <Checkbox checked={filters.includes(t)} onCheckedChange={() => toggle(t)} />
-                {labels[i]}
-                <code>{t}</code>
+              <label key={t} data-glide-row className="topic">
+                <input type="checkbox" checked={filters.includes(t)} onChange={() => toggle(t)} />
+                <span>
+                  {labels[i]}
+                  <code>{t}</code>
+                </span>
               </label>
             ))}
-            {filters
-              .filter((t) => !topics.includes(t))
-              .map((t) => (
-                <button className="custom" onClick={() => toggle(t)} key={t} title="取消订阅">
-                  {t}
-                  <X size={14} />
-                </button>
-              ))}
-            <label className="caption" htmlFor="custom">
-              自定义主题
-            </label>
-            <form
-              className="add"
-              onSubmit={(e) => {
-                e.preventDefault()
-                const t = custom.trim()
-                if (valid && !filters.includes(t)) {
-                  toggle(t)
-                  setCustom('')
-                }
-              }}
-            >
-              <Input
-                id="custom"
-                aria-invalid={!!custom && !valid}
-                placeholder="输入自定义 Topic"
-                value={custom}
-                onChange={(e) => setCustom(e.target.value)}
-              />
-              <Button
-                type="submit"
-                disabled={!valid || filters.includes(custom.trim())}
-                aria-label="添加订阅"
+          </GlideMenu>
+          {filters
+            .filter((t) => !topics.includes(t))
+            .map((t) => (
+              <button className="custom" key={t} onClick={() => toggle(t)} title="取消订阅">
+                {t}
+                <IconClose />
+              </button>
+            ))}
+          <form
+            className="add"
+            onSubmit={(e) => {
+              e.preventDefault()
+              if (valid && !filters.includes(custom.trim())) {
+                toggle(custom.trim())
+                setCustom('')
+              }
+            }}
+          >
+            <BuiInput
+              aria-label="自定义主题"
+              value={custom}
+              onChange={setCustom}
+              placeholder="自定义 Topic"
+            />
+            <BuiButton
+              htmlType="submit"
+              aria-label="添加订阅"
+              icon={<IconPlus />}
+              disabled={!valid || filters.includes(custom.trim())}
+            />
+          </form>
+          {custom && !valid && <p>+ 需独占一层，# 只能位于最后一层</p>}
+          {d.error && <p role="alert">{d.error}</p>}
+        </div>
+        <div className="stats">
+          <div>
+            接收消息<b>{d.count} 条</b>
+          </div>
+          <div>
+            订阅往返延迟<b>{d.latency ?? '—'} ms</b>
+          </div>
+          <small>{conn.mock ? '模拟消息每 3 秒更新' : '从订阅请求到 Broker 确认'}</small>
+        </div>
+      </aside>
+      <main>
+        <header>
+          <div>
+            <h1>
+              {name} <BuiBadge>{id}</BuiBadge>
+            </h1>
+            <p>
+              <IconClock size={14} />
+              {latest ? '采样时间　' + latest.timestamp.replace('T', ' ') : '等待采样'}
+            </p>
+          </div>
+          <div className="actions">
+            <BuiBadge tone={conn.mock ? 'brand' : d.status === '已连接' ? 'green' : 'orange'}>
+              {conn.mock ? '模拟演示' : 'MQTT ' + d.status}
+            </BuiBadge>
+            {!conn.mock && (
+              <BuiBadge tone={d.apiState === '已连接' ? 'green' : 'orange'}>API {d.apiState}</BuiBadge>
+            )}
+            <BuiButton icon={<IconTool />} onClick={configure}>
+              连接设置
+            </BuiButton>
+          </div>
+        </header>
+        <div className="cards">
+          {keys.map((m, i) => {
+            const Icon = sensorIcons[i]
+            const subscribed = filters.some((f) => matches(f, prefix + '/' + id + '/' + m))
+            const samples = subscribed ? d.readings[m] : []
+            const p = samples.at(-1),
+              prev = samples.at(-2)
+            const delta = p && prev ? +(p.value - prev.value).toFixed(2) : undefined
+            return (
+              <button
+                key={m}
+                className={'card ' + m}
+                aria-pressed={metric === m}
+                onClick={() => setMetric(m)}
               >
-                <Plus size={18} />
-              </Button>
-            </form>
-            {custom && !valid && <small>+ 需独占一层，# 只能放在最后一层</small>}
-            <footer>
-              {conn.mock ? '模拟消息每 3 秒更新，未连接 Broker' : '延迟为最近一次订阅到确认的耗时'}
-            </footer>
-          </section>
-        </aside>
-        <article>
-          <div className="heading">
-            <h2>{name}</h2>
-            <code>{id}</code>
-            <small>{latest ? '采样 ' + latest.timestamp.replace('T', ' ') : '暂无采样'}</small>
-          </div>
-          <div className="cards">
-            {keys.map((m) => {
-              const subscribed = filters.some((f) => matches(f, prefix + '/' + id + '/' + m))
-              const samples = subscribed ? d.readings[m] : []
-              const p = samples.at(-1),
-                prev = samples.at(-2)
-              const delta = p && prev ? +(p.value - prev.value).toFixed(2) : undefined
-              return (
-                <button className="card" key={m} aria-pressed={metric === m} onClick={() => setMetric(m)}>
-                  <MetricCard
-                    className="h-full"
-                    label={metrics[m].label + ' / ' + metrics[m].unit}
-                    value={p?.value ?? 0}
-                    format={(v) => (p ? v.toFixed(2) : '—')}
-                    sub={
-                      !subscribed
-                        ? '未订阅'
-                        : !p
-                          ? '等待消息'
-                          : delta === undefined
-                            ? '首次采样'
-                            : (delta === 0 ? '→ 0' : (delta > 0 ? '↑ ' : '↓ ') + Math.abs(delta)) + ' 较上次'
-                    }
-                  />
-                  {samples.length > 1 && (
-                    <MetricSparkline className="spark" series={samples.slice(-16).map((p) => p.value)} />
-                  )}
-                </button>
-              )
-            })}
-          </div>
-          <section className="trend">
-            <h2>
-              <ChartSpline />
-              {labels[selected]}趋势 <small>{metrics[metric].unit}</small>
-              <span className="lines">
-                <em />
-                历史观测
-                <em />
-                预测
-              </span>
-            </h2>
+                <BuiCard interactive>
+                  <span className="metricLabel">
+                    <Icon size={16} strokeWidth={1.7} />
+                    {metrics[m].label}
+                  </span>
+                  <strong>
+                    {p?.value.toFixed(2) ?? '—'} <small>{metrics[m].unit}</small>
+                  </strong>
+                  <small>
+                    {!subscribed ? (
+                      '未订阅'
+                    ) : !p ? (
+                      '等待消息'
+                    ) : delta === undefined ? (
+                      '首次采样'
+                    ) : (
+                      <>
+                        <b>{delta === 0 ? '→ 0' : (delta > 0 ? '↑ ' : '↓ ') + Math.abs(delta)}</b> 较上次
+                      </>
+                    )}
+                  </small>
+                  <Spark values={samples.slice(-24).map((p) => p.value)} />
+                </BuiCard>
+              </button>
+            )
+          })}
+        </div>
+        <div className="panels">
+          <BuiCard
+            className="trend"
+            title={labels[selected] + '趋势'}
+            extra={
+              <SegmentedControl
+                size="sm"
+                label="趋势指标"
+                value={metric}
+                options={keys.map((k, i) => ({ value: k, label: labels[i] }))}
+                onChange={setMetric}
+              />
+            }
+          >
+            <div className="lines">
+              <em />
+              历史观测
+              <em />
+              预测<span>{metrics[metric].unit}</span>
+            </div>
             {prediction?.history.length ? (
               <Trend key={id + metric} data={prediction} unit={metrics[metric].unit} />
             ) : (
@@ -267,150 +256,190 @@ function Board({ conn, configure }: { conn: Connection; configure: () => void })
                 {conn.mock ? '移动平均 · ' : ''}预测 {prediction?.forecast.length ?? 0} 步
               </span>
             </footer>
-          </section>
-          <div className="bottom">
-            <section>
-              <h2>
-                <Grid2X2 />
-                相关性热力图<small>{correlation?.sample_count ?? 0} 组样本</small>
-              </h2>
-              {correlation && correlation.sample_count >= 3 ? (
-                <div className="matrix">
-                  <span />
-                  {labels.slice(0, 3).map((l) => (
-                    <span key={l}>{l}</span>
-                  ))}
-                  {keys.map((m, i) => (
-                    <div key={m}>
-                      <span>{labels[i]}</span>
-                      {keys.map((k) => {
-                        const v = correlation.matrix[m][k]
-                        return (
-                          <b
-                            key={k}
-                            style={{
-                              background:
-                                'color-mix(in srgb, var(' +
-                                (v >= 0 ? '--foreground' : '--notchset-signal') +
-                                ') ' +
-                                Math.round(Math.abs(v) * 100) +
-                                '%, var(--background))',
-                              color: Math.abs(v) > 0.6 ? 'var(--background)' : undefined,
-                            }}
-                          >
-                            {v?.toFixed(2) ?? '—'}
-                          </b>
-                        )
-                      })}
+          </BuiCard>
+          <BuiCard className="campus" title="监测站分布" extra="嘉定校区">
+            <div className="map" style={{ backgroundImage: 'url(' + __MAP__ + ')' }}>
+              {zones.map((z, i) => {
+                const node = d.nodes[z.zone_id]
+                const level = levelOf(z.zone_id)
+                return (
+                  <button
+                    key={z.zone_id}
+                    aria-pressed={i === index}
+                    title={z.name + ' · ' + levels[level]}
+                    style={{ left: (node?.x ?? z.x) / 8 + '%', top: (node?.y ?? z.y) / 5 + '%' }}
+                    onClick={() => setIndex(i)}
+                  >
+                    <i className={level} />
+                    {['安楼北侧', '生态温室', '博楼屋顶'][i]}
+                  </button>
+                )
+              })}
+            </div>
+            <div className="legend">
+              {Object.entries(levels).map(([k, v]) => (
+                <span key={k}>
+                  <i className={k} />
+                  {v}
+                </span>
+              ))}
+            </div>
+          </BuiCard>
+          <BuiCard title="告警记录" extra={d.alerts.length + ' 条'}>
+            <div className="feed">
+              {d.alerts.length ? (
+                d.alerts.map((a, i) => (
+                  <div key={i}>
+                    <i className={a.level} />
+                    <div>
+                      {a.message}
+                      <small>{a.timestamp.replace('T', ' ')}</small>
                     </div>
-                  ))}
-                </div>
+                  </div>
+                ))
               ) : (
-                <div className="empty">等待三项指标的对齐数据</div>
+                <div className="empty">
+                  <IconCheckCircle size={24} />
+                  本站暂无告警记录
+                </div>
               )}
-              <footer>
-                {correlation?.insights?.[0]?.includes('TODO')
-                  ? '处理端返回占位矩阵'
-                  : '皮尔逊系数　−1 负相关　至　+1 正相关'}
-              </footer>
-            </section>
-            <section>
-              <h2>
-                <Bell />
-                告警记录<small>{d.alerts.length} 条</small>
-              </h2>
-              <div className="feed">
-                {d.alerts.length ? (
-                  d.alerts.map((a, i) => (
-                    <div key={i}>
-                      <i className={a.level} />
-                      <div>
-                        {a.message}
-                        <small>{a.timestamp.replace('T', ' ')}</small>
-                      </div>
-                    </div>
-                  ))
-                ) : (
-                  <div className="empty">本站暂无告警记录</div>
-                )}
+            </div>
+          </BuiCard>
+          <BuiCard title="相关性热力图" extra={(correlation?.sample_count ?? 0) + ' 组样本'}>
+            {correlation && correlation.sample_count >= 3 ? (
+              <div className="matrix">
+                <span />
+                {labels.slice(0, 3).map((l) => (
+                  <span key={l}>{l}</span>
+                ))}
+                {keys.map((m, i) => (
+                  <div key={m}>
+                    <span>{labels[i]}</span>
+                    {keys.map((k) => {
+                      const v = correlation.matrix[m][k]
+                      return (
+                        <b
+                          key={k}
+                          style={{
+                            background:
+                              'color-mix(in srgb, var(' +
+                              (v >= 0 ? '--b-brand-ink' : '--b-orange') +
+                              ') ' +
+                              Math.round(Math.abs(v) * 100) +
+                              '%, var(--b-surface))',
+                            color: Math.abs(v) > 0.6 ? 'var(--b-surface)' : undefined,
+                          }}
+                        >
+                          {v?.toFixed(2) ?? '—'}
+                        </b>
+                      )
+                    })}
+                  </div>
+                ))}
               </div>
-            </section>
-          </div>
-        </article>
+            ) : (
+              <div className="empty">等待三项指标的对齐数据</div>
+            )}
+            <footer>
+              {correlation?.insights?.[0]?.includes('TODO')
+                ? '处理端返回占位矩阵'
+                : '皮尔逊系数　−1 负相关　至　+1 正相关'}
+            </footer>
+          </BuiCard>
+        </div>
       </main>
       {d.toast && (
         <button role="alert" className="toast" onClick={() => d.setToast(undefined)}>
-          <TriangleAlert size={18} />
+          <IconAlertCircle />
           {d.toast.zone_id}　{d.toast.message}
-          <X size={16} />
+          <IconClose />
         </button>
       )}
-    </>
+    </div>
   )
 }
+
 function App() {
-  const [open, setOpen] = useState(false)
   const [conn, setConn] = useState<Connection>({
     mock: true,
     ws: 'ws://127.0.0.1:9001',
     api: 'http://127.0.0.1:8000',
   })
+  const [draft, setDraft] = useState(conn)
+  const [open, setOpen] = useState(false)
+  const [error, setError] = useState('')
   const [revision, setRevision] = useState(0)
+  function save() {
+    const ws = draft.ws.trim(),
+      api = draft.api.trim()
+    try {
+      if (
+        !draft.mock &&
+        (!['ws:', 'wss:'].includes(new URL(ws).protocol) ||
+          !['http:', 'https:'].includes(new URL(api).protocol))
+      )
+        throw Error()
+    } catch {
+      setError('请使用完整的 ws(s):// 和 http(s):// 地址')
+      return
+    }
+    setConn({ ...draft, ws, api })
+    setRevision((v) => v + 1)
+    setOpen(false)
+  }
   return (
     <>
-      <Board key={revision} conn={conn} configure={() => setOpen(true)} />
-      <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent>
-          <form
-            className="settings"
-            key={revision}
-            onSubmit={(e) => {
-              e.preventDefault()
-              const data = new FormData(e.currentTarget)
-              const mock = data.has('mock')
-              const ws = String(data.get('ws')).trim(),
-                api = String(data.get('api')).trim()
-              try {
-                if (
-                  !mock &&
-                  (!['ws:', 'wss:'].includes(new URL(ws).protocol) ||
-                    !['http:', 'https:'].includes(new URL(api).protocol))
-                )
-                  throw Error()
-              } catch {
-                return alert('请使用完整的 ws(s):// 和 http(s):// 地址')
-              }
-              setConn({ mock, ws, api })
-              setRevision((r) => r + 1)
-              setOpen(false)
-            }}
-          >
-            <DialogHeader>
-              <DialogTitle>连接设置</DialogTitle>
-            </DialogHeader>
-            <DialogDescription className="mt-4">
-              关闭模拟模式后连接下方服务。应用设置将重置订阅和消息计数。
-            </DialogDescription>
-            <label>
-              <Checkbox name="mock" defaultChecked={conn.mock} />
-              模拟演示模式
-            </label>
-            <label>
-              Broker WebSocket
-              <Input name="ws" defaultValue={conn.ws} />
-            </label>
-            <label>
-              Processor API
-              <Input name="api" defaultValue={conn.api} />
-            </label>
-            <Button type="submit" className="save w-full">
+      <Board
+        key={revision}
+        conn={conn}
+        configure={() => {
+          setDraft(conn)
+          setOpen(true)
+          setError('')
+        }}
+      />
+      <BuiModal
+        open={open}
+        title="连接设置"
+        width={430}
+        onClose={() => setOpen(false)}
+        footer={
+          <>
+            <BuiButton onClick={() => setOpen(false)}>取消</BuiButton>
+            <BuiButton className="save" variant="primary" onClick={save}>
               应用设置
-            </Button>
-          </form>
-        </DialogContent>
-      </Dialog>
+            </BuiButton>
+          </>
+        }
+      >
+        <form
+          className="settings"
+          onSubmit={(e) => {
+            e.preventDefault()
+            save()
+          }}
+        >
+          <label>
+            <input
+              type="checkbox"
+              checked={draft.mock}
+              onChange={(e) => setDraft({ ...draft, mock: e.target.checked })}
+            />
+            模拟演示模式
+          </label>
+          <label>
+            Broker WebSocket
+            <BuiInput id="ws" value={draft.ws} onChange={(ws) => setDraft({ ...draft, ws })} />
+          </label>
+          <label>
+            Processor API
+            <BuiInput id="api" value={draft.api} onChange={(api) => setDraft({ ...draft, api })} />
+          </label>
+          <span className="bui-muted">关闭模拟模式后连接上述服务。应用设置将重置订阅和消息计数。</span>
+          {error && <span role="alert">{error}</span>}
+        </form>
+      </BuiModal>
     </>
   )
 }
-document.documentElement.classList.toggle('dark', window.matchMedia('(prefers-color-scheme: dark)').matches)
 createRoot(document.getElementById('root')!).render(<App />)

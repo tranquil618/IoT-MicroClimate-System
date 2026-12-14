@@ -5,7 +5,7 @@
 ## 一分钟演示
 
 1. 点击地图上的「生态温室」，确认站名变为 Zone_B，三项读数、趋势图、热力图和告警记录同步切换。模拟模式每 3 秒前进 20 分钟，打开约 12 秒后会出现一次高温告警。
-2. 点击「相对湿度」切换指标。箭头表示较上一个采样点的绝对变化。实线是历史观测，虚线是未来 12 步预测。拖动图底滑块或使用滚轮缩放，悬停可读具体时间和值。
+2. 点击「相对湿度」卡片或趋势图上方的「湿度」切换指标。箭头表示较上一个采样点的绝对变化。实线是历史观测，虚线是未来 12 步预测。拖动图底滑块或使用滚轮缩放，悬停可读具体时间和值。
 3. 取消「温度」勾选。输入自定义主题 `microclimate/Zone_A/temperature` 并点加号，切换安楼和温室，观察只有安楼恢复温度订阅。点击自定义主题旁的 × 退订，再勾选温度即可恢复全部站点。
 4. 点击「连接设置」展示两个服务地址。没有后端时保留模拟模式。刷新页面可重置演示。
 
@@ -50,6 +50,8 @@ npm ci
 npm run dev
 ```
 
+使用 pnpm 也可在 `subscriber` 目录执行 `pnpm install --frozen-lockfile` 和 `pnpm dev`。
+
 浏览器打开终端给出的地址，默认 http://localhost:5173 。运行 `npm run build` 执行 TypeScript 检查并生成独立的 `dist/index.html`。
 
-界面使用 React、TypeScript、Vite、Tailwind CSS 和 [Beautiful UI Notchset](https://beautiful-ui.dev/)，趋势图由 ECharts 绘制，MQTT.js 负责订阅。接口见完整仓库的 `docs/interface_spec.md`。
+界面使用 Vite、React 和 TypeScript。卡片、输入框、按钮、弹窗、滑动菜单和分段控件来自本地 Beautiful UI 组件目录 `src/beautiful/`。趋势图由 ECharts 绘制，MQTT.js 负责订阅。接口见完整仓库的 `docs/interface_spec.md`。

@@ -13,8 +13,8 @@ export function Trend({ data, unit }: { data: Prediction; unit: string }) {
   useEffect(() => {
     const el = host.current!
     const css = getComputedStyle(el)
-    const muted = css.getPropertyValue('--muted-foreground').trim()
-    const border = css.getPropertyValue('--border').trim()
+    const muted = css.getPropertyValue('--b-ink-2').trim()
+    const border = css.getPropertyValue('--b-line').trim()
     const c = (chart.current = echarts.init(el))
     const observer = new ResizeObserver(() => c.resize())
     observer.observe(el)
@@ -43,7 +43,7 @@ export function Trend({ data, unit }: { data: Prediction; unit: string }) {
           bottom: 4,
           borderColor: 'transparent',
           backgroundColor: border,
-          fillerColor: muted + '22',
+          fillerColor: 'rgba(8,189,232,.12)',
           brushSelect: false,
           showDetail: false,
         },
@@ -56,8 +56,8 @@ export function Trend({ data, unit }: { data: Prediction; unit: string }) {
   }, [])
   useEffect(() => {
     const css = getComputedStyle(host.current!)
-    const color = css.getPropertyValue('--foreground').trim()
-    const signal = css.getPropertyValue('--notchset-signal').trim()
+    const color = css.getPropertyValue('--b-brand').trim()
+    const signal = css.getPropertyValue('--b-orange').trim()
     const last = data.history.at(-1)
     chart.current?.setOption({
       tooltip: { valueFormatter: (v: number) => v + ' ' + unit },
