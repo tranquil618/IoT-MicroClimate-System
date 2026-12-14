@@ -9,7 +9,7 @@
 | **MQTT Broker** | 模块 A（组长） | Eclipse Mosquitto | TCP `1883` / WS `9001` | [`broker/`](broker/) |
 | **MQTT Publisher** | 模块 B | Python + `paho-mqtt` + `PyQt6` | 客户端 | [`publisher/`](publisher/) |
 | **Data Processor** | 模块 C | Python + `paho-mqtt` + `SQLite` + `FastAPI` + `scikit-learn` | HTTP `8000` | [`processor/`](processor/) |
-| **MQTT Subscriber** | 模块 D | `Vue 3` + `Vite` + `ECharts` + `mqtt.js` | Web `5173` / 静态 `dist/` | [`subscriber/`](subscriber/) |
+| **MQTT Subscriber** | 模块 D | `React` + `TypeScript` + `Vite` + `ECharts` + `mqtt.js` | Web `5173` / 静态 `dist/` | [`subscriber/`](subscriber/) |
 
 ## 2. 必读文档（开工前必看）
 
@@ -33,3 +33,5 @@ python3 shared/scripts/test_e2e_mqtt.py --host 127.0.0.1
 # 4. 在发布端完成前，模块 C / D 可直接用模拟发包器注入真实数据流
 python3 shared/scripts/mock_publisher.py --host 127.0.0.1 --zones Zone_A Zone_B Zone_C --interval 0.5
 ```
+
+模块 D 的离线演示、局域网连接与构建步骤见[订阅端操作手册](subscriber/README.md)。
