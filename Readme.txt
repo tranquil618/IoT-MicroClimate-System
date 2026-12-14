@@ -19,7 +19,7 @@
             温湿压相关性分析、阈值与复合气象告警引擎、REST API 及状态监控页。
 
 4. 成员 4：[姓名]  学号：[待填写]  贡献得分：100 分
-   主要分工：订阅与交互可视化大屏（Subscriber）开发，负责基于 Vue 3 + ECharts
+   主要分工：订阅与交互可视化大屏（Subscriber）开发，负责基于 React + TypeScript + ECharts
             + mqtt.js 的动态 Topic 订阅管理、离线园区平面图点位交互、实时仪表盘、
             历史与预测双曲线图、相关性热力图及异常告警弹窗展示。
 
@@ -30,11 +30,11 @@
 - shared/      ：共享区域配置（zones.json）、公共协议工具、样本数据与自测脚本
 - publisher/   ：发布端源码与 PyQt6 桌面端程序
 - processor/   ：数据处理与预测服务源码（Python + FastAPI + SQLite）
-- subscriber/  ：订阅与可视化大屏源码（Vue 3 + Vite + ECharts + mqtt.js）
+- subscriber/  ：订阅与可视化大屏源码（React + TypeScript + Vite + ECharts + mqtt.js）
 
 三、快速启动顺序（局域网演示）
 --------------------------------------------------------------------------------
 1. 主机 A 启动 Broker：运行 broker/start_broker_mac.sh 或 start_broker_win.bat
 2. 主机 A/C 启动 Processor：cd processor && python main.py --broker <Broker_IP>
-3. 主机 C 打开 Subscriber：cd subscriber && npm run dev（或打开打包后的静态页面）
+3. 主机 C 打开 Subscriber：cd subscriber && npm ci && npm run dev（或打开打包后的静态页面）
 4. 主机 B 启动 Publisher：cd publisher && python main.py（输入 Broker IP 后开始发布）
