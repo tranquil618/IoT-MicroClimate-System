@@ -16,8 +16,21 @@
 - **接口契约（唯一事实来源）**：[`docs/interface_spec.md`](docs/interface_spec.md)
 - **4 人分工与 10 天倒计时排期**：[`docs/task_division.md`](docs/task_division.md)
 - **监测区域与告警阈值统一配置**：[`shared/zones.json`](shared/zones.json)
+- [单机自测、实测结果与四人联调清单](docs/single_machine_check.md)
+
+### 文档评审稿（2026-12-13）
+
+| 文档 | 内容 |
+| --- | --- |
+| [系统需求说明书](docs/review/01_系统需求说明书.docx) | 功能需求、告警阈值与 T01–T08 验收用例 |
+| [系统设计说明书](docs/review/02_系统设计说明书.docx) | 系统架构、部署图、接口、存储与单机验证范围 |
+| [软件使用说明书](docs/review/03_软件使用说明书.docx) | Windows 环境准备、三终端回放、跨机验证与排错 |
 
 ## 3. 并行开发自测速查
+
+单机检查可直接运行 [`shared/scripts/self_check.py`](shared/scripts/self_check.py)，无需预先启动项目代理。依赖、命令和预期结果见[复测步骤](docs/single_machine_check.md#运行方法)。
+
+下面的步骤用于连接项目代理。
 
 ```bash
 # 1. 生成/刷新多区域测试数据集（Zone_A 原始数据 + Zone_B/C 模拟微气候节点）
