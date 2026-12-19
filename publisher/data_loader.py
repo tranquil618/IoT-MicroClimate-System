@@ -10,11 +10,12 @@ from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from typing import Union
 
 from shared.protocol import VALID_METRICS, get_zones_map
 from shared.scripts.prepare_zones_data import generate_offset_file
 
-Value = str | int | float
+Value = Union[str, int, float]
 Values = dict[str, Value]
 Series = dict[tuple[str, str], Values]
 

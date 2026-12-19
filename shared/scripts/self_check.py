@@ -252,6 +252,11 @@ def main():
         default = Path(os.environ.get("ProgramFiles", r"C:\Program Files")) / "mosquitto" / "mosquitto.exe"
         if default.is_file():
             exe = str(default)
+    elif not exe and sys.platform == "darwin":
+        for candidate in ("/opt/homebrew/sbin/mosquitto", "/usr/local/sbin/mosquitto"):
+            if Path(candidate).is_file():
+                exe = candidate
+                break
     check(exe, "未找到 Mosquitto，请检查安装目录或 PATH")
     head = "未知（无 Git 版本信息）"
     if shutil.which("git") and (ROOT / ".git").exists():
