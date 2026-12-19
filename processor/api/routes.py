@@ -1,7 +1,7 @@
 """FastAPI routes strictly following docs/interface_spec.md Section 4.
 
-Includes a lightweight built-in `/monitor` HTML view so the Processor node also has
-its own graphical interface during the 4-node classroom defense.
+Also exposes `/monitor` (rich offline-ready Data Processor GUI) and auxiliary
+endpoints (`/api/v1/predict/compare`, `/api/v1/monitor/summary`, `/api/v1/monitor/seed-demo`).
 """
 
 from __future__ import annotations
@@ -23,8 +23,9 @@ if str(ROOT_DIR) not in sys.path:
 from shared.protocol import VALID_METRICS, load_shared_config  # noqa: E402
 
 from analytics.correlation import compute_correlation  # noqa: E402
-from analytics.predictor import predict_series  # noqa: E402
-from database import MicroclimateDB  # noqa: E402
+from analytics.predictor import SUPPORTED_MODELS, compare_models, predict_series  # noqa: E402
+from api.monitor_ui import render_monitor_html  # noqa: E402
+from database import MicroclimateDB, seed_demo_data  # noqa: E402
 from mqtt_ingestor import MQTTIngestor  # noqa: E402
 
 
@@ -37,7 +38,11 @@ def err(code: int, message: str) -> Dict[str, Any]:
 
 
 def create_app(db: MicroclimateDB, ingestor: MQTTIngestor) -> FastAPI:
-    app = FastAPI(title="Microclimate Data Processor API", version="1.0.0")
+    app = FastAPI(
+        title="Microclimate Data Processor API",
+        version="1.0.0",
+        description="基于 MQTT 的区域微气候数据处理、持久化、拟合预测与关联分析引擎（模块 C）",
+    )
     app.add_middleware(
         CORSMiddleware,
         allow_origins=["*"],
@@ -51,29 +56,7 @@ def create_app(db: MicroclimateDB, ingestor: MQTTIngestor) -> FastAPI:
     @app.get("/", response_class=HTMLResponse)
     @app.get("/monitor", response_class=HTMLResponse)
     def monitor_page() -> str:
-        stats = db.get_stats()
-        return f"""
-        <!doctype html>
-        <html lang="zh-CN">
-        <head><meta charset="utf-8"><title>数据处理与分析端控制台 (Processor)</title></head>
-        <body style="font-family: -apple-system, sans-serif; max-width: 820px; margin: 40px auto; padding: 0 16px;">
-            <h2>微气候数据处理与分析引擎 (Data Processor)</h2>
-            <p>MQTT Broker: <b>{ingestor.host}:{ingestor.port}</b> | 状态: <b>{"已连接" if ingestor.connected else "未连接"}</b></p>
-            <ul>
-                <li>已入库有效读数：{stats["total_records"]} 条</li>
-                <li>已清洗空值/脏数据：{ingestor.dropped_records} 条</li>
-                <li>已记录告警：{stats["alert_count"]} 条</li>
-            </ul>
-            <p>
-                <a href="/api/v1/health">JSON 状态</a> |
-                <a href="/api/v1/zones">区域列表</a> |
-                <a href="/api/v1/export/csv">导出 CSV 报表</a> |
-                <a href="/docs">Swagger API 文档</a>
-            </p>
-            <p style="color:#666;">TODO (模块 C)：可在此页面补充拟合误差（RMSE/R²）卡片与入库趋势小图，方便答辩单独展示数据处理端 GUI。</p>
-        </body>
-        </html>
-        """
+        return render_monitor_html()
 
     @app.get("/api/v1/health")
     def health() -> Dict[str, Any]:
@@ -102,15 +85,7 @@ def create_app(db: MicroclimateDB, ingestor: MQTTIngestor) -> FastAPI:
             else:
                 merged["status"] = "offline"
 
-            latest: Dict[str, Any] = {}
-            latest_ts = None
-            for m in VALID_METRICS:
-                hist = db.get_history(zid, m, limit=1)
-                if hist:
-                    latest[m] = hist[-1]["value"]
-                    latest_ts = hist[-1]["timestamp"]
-            latest["timestamp"] = latest_ts
-
+            latest = db.get_latest_by_zone(zid)
             recent_alerts = db.get_alerts(zone_id=zid, limit=1)
             alert_level = recent_alerts[0]["level"] if recent_alerts else "normal"
             result.append(
@@ -160,34 +135,43 @@ def create_app(db: MicroclimateDB, ingestor: MQTTIngestor) -> FastAPI:
     ) -> Dict[str, Any]:
         if metric not in VALID_METRICS:
             return err(400, f"Invalid metric: {metric}")
+        if model.lower().strip() not in SUPPORTED_MODELS:
+            return err(400, f"Invalid model '{model}'. Supported: {', '.join(SUPPORTED_MODELS)}")
         series = db.get_history(zone_id, metric, limit=window)
         if len(series) < 12:
-            return err(404, f"数据不足（当前 {len(series)} 条，至少需要 12 条才能预测）")
-        pred = predict_series(series, horizon=horizon, model=model)
+            return err(404, f"数据不足（当前 {len(series)} 条，至少需要 12 条才能进行拟合预测）")
+        pred = predict_series(series, horizon=horizon, model=model, metric=metric)
         pred["zone_id"] = zone_id
         pred["metric"] = metric
         return ok(pred)
+
+    @app.get("/api/v1/predict/compare")
+    def get_predict_compare(
+        zone_id: str = Query(...),
+        metric: str = Query(...),
+        window: int = Query(72, ge=12, le=500),
+        horizon: int = Query(12, ge=1, le=72),
+    ) -> Dict[str, Any]:
+        if metric not in VALID_METRICS:
+            return err(400, f"Invalid metric: {metric}")
+        series = db.get_history(zone_id, metric, limit=window)
+        if len(series) < 12:
+            return err(404, f"数据不足（当前 {len(series)} 条，至少需要 12 条）")
+        return ok(
+            {
+                "zone_id": zone_id,
+                "metric": metric,
+                "window": len(series),
+                "models": compare_models(series, horizon=horizon, metric=metric),
+            }
+        )
 
     @app.get("/api/v1/correlation")
     def get_correlation(
         zone_id: str = Query(...),
         window: int = Query(300, ge=10, le=2000),
     ) -> Dict[str, Any]:
-        # Align the 3 metrics by timestamp
-        maps = {
-            m: {r["timestamp"]: r["value"] for r in db.get_history(zone_id, m, limit=window)}
-            for m in VALID_METRICS
-        }
-        common_ts = sorted(set(maps["temperature"]) & set(maps["humidity"]) & set(maps["pressure"]))
-        aligned = [
-            {
-                "timestamp": ts,
-                "temperature": maps["temperature"][ts],
-                "humidity": maps["humidity"][ts],
-                "pressure": maps["pressure"][ts],
-            }
-            for ts in common_ts
-        ]
+        aligned = db.get_aligned_series(zone_id, window=window)
         res = compute_correlation(aligned)
         res["zone_id"] = zone_id
         return ok(res)
@@ -209,7 +193,7 @@ def create_app(db: MicroclimateDB, ingestor: MQTTIngestor) -> FastAPI:
         target_metrics = [metric] if metric in VALID_METRICS else list(VALID_METRICS)
         for zid in target_zones:
             for m in target_metrics:
-                for row in db.get_history(zid, m, limit=5000):
+                for row in db.get_history(zid, m, limit=10000):
                     writer.writerow([zid, m, row["timestamp"], row["value"]])
         buf.seek(0)
         return StreamingResponse(
@@ -217,5 +201,37 @@ def create_app(db: MicroclimateDB, ingestor: MQTTIngestor) -> FastAPI:
             media_type="text/csv; charset=utf-8",
             headers={"Content-Disposition": "attachment; filename=microclimate_export.csv"},
         )
+
+    @app.get("/api/v1/monitor/summary")
+    def monitor_summary() -> Dict[str, Any]:
+        stats = db.get_stats()
+        return ok(
+            {
+                "mqtt_connected": ingestor.connected,
+                "broker": f"{ingestor.host}:{ingestor.port}",
+                "total_records": stats["total_records"],
+                "dropped_records": ingestor.dropped_records,
+                "alert_count": stats["alert_count"],
+                "received_messages": ingestor.received_messages,
+                "last_message_at": ingestor.last_message_at,
+                "zone_summary": db.get_zone_summary(),
+                "alert_rules": ingestor.alert_engine.get_rules(),
+                "recent_logs": ingestor.get_recent_logs(20),
+            }
+        )
+
+    @app.post("/api/v1/monitor/seed-demo")
+    def trigger_seed_demo(limit: int = Query(240, ge=24, le=1000)) -> Dict[str, Any]:
+        report = seed_demo_data(db, ingestor.alert_engine, limit_per_metric=limit)
+        ingestor.dropped_records += report["dropped_dirty"]
+        return ok(report)
+
+    @app.post("/api/v1/monitor/clear-db")
+    def trigger_clear_db() -> Dict[str, Any]:
+        db.clear_all()
+        ingestor.dropped_records = 0
+        ingestor.ingested_readings = 0
+        ingestor.received_messages = 0
+        return ok({"cleared": True})
 
     return app
