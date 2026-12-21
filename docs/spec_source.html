@@ -1,0 +1,1333 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <title>基于 MQTT 的区域微气候分布式监测与智能预测系统 — 需求、设计与软件说明文档</title>
+  <style>
+    @page {
+      size: A4;
+      margin: 20mm 17mm 20mm 17mm;
+      @bottom-center {
+        content: "第 " counter(page) " 页 / 共 " counter(pages) " 页";
+        font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+        font-size: 8.5pt;
+        color: #6b7280;
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      color: #111827;
+      background: #ffffff;
+      font-family: "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Microsoft YaHei", -apple-system, sans-serif;
+      font-size: 9.8pt;
+      line-height: 1.65;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    /* Cover / Title Header (Matches Reference PDF Page 1) */
+    .doc-title {
+      font-size: 20.5pt;
+      font-weight: 700;
+      line-height: 1.3;
+      color: #0f172a;
+      margin: 8px 0 12px;
+      letter-spacing: -0.2px;
+    }
+    .title-bar {
+      width: 68px;
+      height: 3.5px;
+      background: #1f2937;
+      margin-bottom: 14px;
+    }
+    .doc-meta {
+      font-size: 9pt;
+      color: #4b5563;
+      margin: 0 0 22px;
+    }
+
+    /* Headings */
+    h1 {
+      font-size: 15pt;
+      font-weight: 700;
+      color: #0f172a;
+      margin: 22px 0 10px;
+      padding-bottom: 4px;
+      break-after: avoid;
+      page-break-after: avoid;
+    }
+    h1.section-start {
+      margin-top: 6px;
+    }
+    h2 {
+      font-size: 11.8pt;
+      font-weight: 700;
+      color: #111827;
+      margin: 16px 0 8px;
+      break-after: avoid;
+      page-break-after: avoid;
+    }
+    /* Signature Left Vertical Bar H3 from Reference PDF */
+    h3 {
+      font-size: 10.3pt;
+      font-weight: 700;
+      color: #111827;
+      margin: 13px 0 7px;
+      padding-left: 8px;
+      border-left: 3.2px solid #1f2937;
+      line-height: 1.35;
+      break-after: avoid;
+      page-break-after: avoid;
+    }
+
+    p {
+      margin: 6px 0 8px;
+      text-align: justify;
+    }
+
+    ul, ol {
+      margin: 6px 0 10px;
+      padding-left: 20px;
+    }
+    li {
+      margin: 3.5px 0;
+    }
+    li strong, p strong {
+      color: #0f172a;
+    }
+
+    code {
+      font-family: "SF Mono", "Menlo", "Consolas", monospace;
+      font-size: 8.6pt;
+      background: #f3f4f6;
+      color: #111827;
+      padding: 1px 4px;
+      border-radius: 3px;
+    }
+
+    /* Code / Algorithm Blocks (Matches Reference PDF Page 16) */
+    .code-block {
+      position: relative;
+      background: #f8fafc;
+      border: 1px solid #d1d5db;
+      border-radius: 4px;
+      padding: 18px 12px 10px;
+      margin: 8px 0 12px;
+      font-family: "SF Mono", "Menlo", "Consolas", monospace;
+      font-size: 8.1pt;
+      line-height: 1.52;
+      white-space: pre-wrap;
+      word-break: break-word;
+      color: #1f2937;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+    .code-tag {
+      position: absolute;
+      top: 4px;
+      right: 8px;
+      font-size: 6.8pt;
+      font-weight: 600;
+      color: #9ca3af;
+      letter-spacing: 0.7px;
+    }
+    .nowrap { white-space: nowrap; }
+    .status-pill {
+      display: inline-block;
+      padding: 1px 6px;
+      border-radius: 3px;
+      font-size: 8pt;
+      font-weight: 700;
+      border: 1px solid #374151;
+      color: #111827;
+      background: #f3f4f6;
+      white-space: nowrap;
+    }
+    .status-pill.pending {
+      border-color: #9ca3af;
+      color: #4b5563;
+      background: #ffffff;
+      font-weight: 600;
+    }
+
+    /* Tables (Matches Reference PDF Clean Monochrome Grid) */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 8px 0 14px;
+      font-size: 8.7pt;
+      line-height: 1.5;
+    }
+    thead {
+      display: table-header-group;
+    }
+    tr {
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+    th, td {
+      border: 1px solid #d1d5db;
+      padding: 6px 8px;
+      vertical-align: top;
+      text-align: left;
+    }
+    th {
+      background: #f3f4f6;
+      font-weight: 700;
+      color: #111827;
+      text-align: center;
+    }
+    td.center, th.center { text-align: center; }
+    td.num { font-variant-numeric: tabular-nums; text-align: center; }
+    tr.highlight td { background: #f8fafc; font-weight: 600; }
+
+    /* Page Breaks */
+    .page-break {
+      break-before: page;
+      page-break-before: always;
+    }
+
+    /* TOC Styling (Matches Reference PDF Page 2) */
+    .toc-title {
+      font-size: 16pt;
+      font-weight: 700;
+      margin: 4px 0 14px;
+      padding-bottom: 6px;
+      border-bottom: 1.5px solid #1f2937;
+    }
+    .toc-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+    .toc-item {
+      display: flex;
+      align-items: baseline;
+      margin: 5px 0;
+      font-size: 9.5pt;
+    }
+    .toc-item.lvl1 {
+      font-weight: 700;
+      color: #0f172a;
+      margin-top: 9px;
+      font-size: 10pt;
+    }
+    .toc-item.lvl2 {
+      padding-left: 18px;
+      color: #374151;
+    }
+    .toc-item.lvl3 {
+      padding-left: 36px;
+      color: #4b5563;
+      font-size: 9pt;
+    }
+    .toc-dots {
+      flex: 1;
+      border-bottom: 1px dotted #9ca3af;
+      margin: 0 8px;
+      position: relative;
+      top: -3px;
+    }
+    .toc-page {
+      font-variant-numeric: tabular-nums;
+      color: #111827;
+      min-width: 18px;
+      text-align: right;
+    }
+
+    /* Figures & Framed Diagrams (Matches Reference PDF Pages 4, 6, 8) */
+    .figure {
+      margin: 12px 0 14px;
+      text-align: center;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+    .figure-frame {
+      border: 1px solid #d1d5db;
+      border-radius: 4px;
+      padding: 8px;
+      background: #ffffff;
+      display: inline-block;
+      width: 100%;
+    }
+    .figure-frame img {
+      max-width: 100%;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+      border: 1px solid #e5e7eb;
+      border-radius: 2px;
+    }
+    .figure-frame svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+    .figure-caption {
+      font-size: 8.6pt;
+      color: #4b5563;
+      margin-top: 6px;
+      text-align: center;
+    }
+
+    .note-box {
+      background: #f9fafb;
+      border-left: 3px solid #4b5563;
+      padding: 8px 11px;
+      margin: 8px 0 12px;
+      font-size: 8.9pt;
+      color: #374151;
+      break-inside: avoid;
+    }
+  </style>
+</head>
+<body>
+
+<!-- ==================== PAGE 1: COVER & REVISION HISTORY ==================== -->
+<section>
+  <div class="doc-title">基于 MQTT 的区域微气候分布式监测与智能预测系统<br/>— 需求、设计与软件说明文档</div>
+  <div class="title-bar"></div>
+  <p class="doc-meta">
+    课程：《2026_2027_1 物联网应用概论》期末项目 &nbsp;｜&nbsp; 仓库基线：IoT-MicroClimate-System (<code>ac0c8d4</code>) &nbsp;｜&nbsp; 团队规模：4 人小组
+  </p>
+
+  <h2 style="margin-top: 18px;">修订历史</h2>
+  <table>
+    <thead>
+      <tr>
+        <th style="width: 13%;">编写日期</th>
+        <th style="width: 7%;">版本</th>
+        <th style="width: 7%;">状态</th>
+        <th style="width: 40%;">变更描述</th>
+        <th style="width: 12%;">编写角色</th>
+        <th style="width: 13%;">评审日期</th>
+        <th style="width: 8%;">批准</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="center num nowrap">2026-12-11</td>
+        <td class="center">V1.0</td>
+        <td class="center">初稿</td>
+        <td>确定四端分布式总体架构、原始 116 行 NDJSON 数据体检结论、MQTT 主题树、SQLite 三表结构与 REST API 唯一接口契约。</td>
+        <td class="center">全体成员<br/>(A/B/C/D)</td>
+        <td class="center num nowrap">2026-12-11</td>
+        <td class="center nowrap">模块 A</td>
+      </tr>
+      <tr>
+        <td class="center num nowrap">2026-12-13</td>
+        <td class="center">V1.1</td>
+        <td class="center">修订</td>
+        <td>完成 Mosquitto 双协议配置与 200 轮单机自测基线，完成模块 C 四模型时序拟合预测、皮尔逊相关性分析、复合告警引擎与 <code>/monitor</code> 离线控制台。</td>
+        <td class="center">模块 A<br/>模块 C</td>
+        <td class="center num nowrap">2026-12-13</td>
+        <td class="center nowrap">模块 C</td>
+      </tr>
+      <tr>
+        <td class="center num nowrap">2026-12-18</td>
+        <td class="center">V1.2</td>
+        <td class="center">修订</td>
+        <td>合入模块 D（React + TypeScript + ECharts 可视化大屏与嘉定校区离线地图）与模块 B（PyQt6 三区独立 LWT 回放发布端），完成单文件前端构建与桌面端打包配置。</td>
+        <td class="center">模块 B<br/>模块 D</td>
+        <td class="center num nowrap">2026-12-18</td>
+        <td class="center nowrap">模块 D</td>
+      </tr>
+      <tr>
+        <td class="center num nowrap">2026-12-19</td>
+        <td class="center">V1.3</td>
+        <td class="center">终稿</td>
+        <td>完成四端全链路实机联调（B→A→C→D），修复 Python 3.9 与 macOS 跨平台兼容细节，替换文档历史占位描述为真实预测精度、相关性数据与三端运行截图，评审定稿。</td>
+        <td class="center">全体成员<br/>(A/B/C/D)</td>
+        <td class="center num nowrap">2026-12-19</td>
+        <td class="center nowrap">全体</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2 style="margin-top: 22px;">小组成员与模块职责速览（400 分制）</h2>
+  <table>
+    <thead>
+      <tr>
+        <th style="width: 14%;">角色分工</th>
+        <th style="width: 16%;">姓名 / 学号</th>
+        <th style="width: 14%;">负责目录</th>
+        <th style="width: 46%;">核心交付内容</th>
+        <th style="width: 10%;">权重</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="center"><strong>模块 A（组长）</strong></td>
+        <td class="center">成员 1（待填）</td>
+        <td class="center"><code>broker/</code><br/><code>shared/</code><br/><code>docs/</code></td>
+        <td>总体架构与接口契约维护、Eclipse Mosquitto 双协议部署脚本、多区域数据生成、自动化验收脚本（<code>self_check.py</code>）与文档归档。</td>
+        <td class="num">100 分</td>
+      </tr>
+      <tr>
+        <td class="center"><strong>模块 B</strong></td>
+        <td class="center">成员 2（待填）</td>
+        <td class="center"><code>publisher/</code></td>
+        <td>PyQt6 发布端桌面图形界面、NDJSON 乱序解析与空值保留、三区独立 MQTT 连接与 LWT 离线遗嘱、倍速/单步/暂停控制及 PyInstaller 打包。</td>
+        <td class="num">100 分</td>
+      </tr>
+      <tr>
+        <td class="center"><strong>模块 C</strong></td>
+        <td class="center">成员 3（待填）</td>
+        <td class="center"><code>processor/</code></td>
+        <td>MQTT 通配符订阅与脏数据清洗、SQLite WAL 持久化、四模型非均匀时序拟合预测、皮尔逊相关性分析、单指标/复合告警引擎、REST API 与 <code>/monitor</code> 控制台。</td>
+        <td class="num">100 分</td>
+      </tr>
+      <tr>
+        <td class="center"><strong>模块 D</strong></td>
+        <td class="center">成员 4（待填）</td>
+        <td class="center"><code>subscriber/</code></td>
+        <td>React + TypeScript + ECharts + mqtt.js 订阅端大屏、动态 Topic 订阅与延迟统计、嘉定校区离线 SVG 地图交互、预测双曲线、相关性热力图与告警弹窗。</td>
+        <td class="num">100 分</td>
+      </tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ==================== PAGE 2: TABLE OF CONTENTS ==================== -->
+<section class="page-break">
+  <div class="toc-title">目 &nbsp; 录</div>
+  <ul class="toc-list">
+    <li class="toc-item lvl1"><span>1 引言</span><span class="toc-dots"></span><span class="toc-page">3</span></li>
+    <li class="toc-item lvl2"><span>1.1 编写目的</span><span class="toc-dots"></span><span class="toc-page">3</span></li>
+    <li class="toc-item lvl2"><span>1.2 项目定位与四大核心亮点</span><span class="toc-dots"></span><span class="toc-page">3</span></li>
+    <li class="toc-item lvl2"><span>1.3 参考资料与技术选型总览</span><span class="toc-dots"></span><span class="toc-page">3</span></li>
+
+    <li class="toc-item lvl1"><span>2 系统需求说明与数据基准</span><span class="toc-dots"></span><span class="toc-page">4</span></li>
+    <li class="toc-item lvl2"><span>2.1 业务场景与多区域监测站点规划</span><span class="toc-dots"></span><span class="toc-page">4</span></li>
+    <li class="toc-item lvl2"><span>2.2 原始数据集体检与质量基准</span><span class="toc-dots"></span><span class="toc-page">4</span></li>
+    <li class="toc-item lvl2"><span>2.3 功能需求与模块验收边界（F01–F09）</span><span class="toc-dots"></span><span class="toc-page">5</span></li>
+    <li class="toc-item lvl2"><span>2.4 气象告警规则与非功能质量要求</span><span class="toc-dots"></span><span class="toc-page">5</span></li>
+
+    <li class="toc-item lvl1"><span>3 系统总体架构与通信接口规约</span><span class="toc-dots"></span><span class="toc-page">6</span></li>
+    <li class="toc-item lvl2"><span>3.1 四端分布式拓扑与双通道数据流</span><span class="toc-dots"></span><span class="toc-page">6</span></li>
+    <li class="toc-item lvl2"><span>3.2 MQTT 主题层级、Payload 格式与 LWT 策略</span><span class="toc-dots"></span><span class="toc-page">6</span></li>
+    <li class="toc-item lvl2"><span>3.3 数据处理端 HTTP REST API 契约</span><span class="toc-dots"></span><span class="toc-page">7</span></li>
+    <li class="toc-item lvl2"><span>3.4 SQLite 物理表结构与并发持久化设计</span><span class="toc-dots"></span><span class="toc-page">8</span></li>
+
+    <li class="toc-item lvl1"><span>4 四大模块详细设计与核心算法</span><span class="toc-dots"></span><span class="toc-page">8</span></li>
+    <li class="toc-item lvl2"><span>4.1 消息代理与共享基础设施（模块 A）</span><span class="toc-dots"></span><span class="toc-page">8</span></li>
+    <li class="toc-item lvl2"><span>4.2 数据采集与发布端详细设计（模块 B）</span><span class="toc-dots"></span><span class="toc-page">9</span></li>
+    <li class="toc-item lvl2"><span>4.3 数据处理、预测与告警引擎详细设计（模块 C）</span><span class="toc-dots"></span><span class="toc-page">10</span></li>
+    <li class="toc-item lvl3"><span>4.3.1 非均匀时间轴四模型拟合与预测算法</span><span class="toc-dots"></span><span class="toc-page">10</span></li>
+    <li class="toc-item lvl3"><span>4.3.2 真实数据集四模型精度实测对比与相关性分析</span><span class="toc-dots"></span><span class="toc-page">11</span></li>
+    <li class="toc-item lvl2"><span>4.4 订阅与交互可视化大屏详细设计（模块 D）</span><span class="toc-dots"></span><span class="toc-page">12</span></li>
+
+    <li class="toc-item lvl1"><span>5 软件部署、使用与全链路联调验收说明</span><span class="toc-dots"></span><span class="toc-page">13</span></li>
+    <li class="toc-item lvl2"><span>5.1 环境依赖与单机 / 局域网多机部署步骤</span><span class="toc-dots"></span><span class="toc-page">13</span></li>
+    <li class="toc-item lvl2"><span>5.2 自动化自测与四端全链路实机联调报告（T01–T08）</span><span class="toc-dots"></span><span class="toc-page">14</span></li>
+    <li class="toc-item lvl2"><span>5.3 现场答辩演示流程与常见问题排查</span><span class="toc-dots"></span><span class="toc-page">15</span></li>
+  </ul>
+</section>
+
+<!-- ==================== SECTION 1: INTRODUCTION ==================== -->
+<section class="page-break">
+  <h1 class="section-start">1 引言</h1>
+
+  <h2>1.1 编写目的</h2>
+  <p>
+    本文档面向《2026_2027_1 物联网应用概论》期末项目评审与系统运维，系统性地整合了<strong>《基于 MQTT 的区域微气候（温/湿/气压）分布式监测与智能预测系统》</strong>的需求规约、四端总体架构、跨模块接口契约、核心时序预测与相关性算法、三端图形界面设计以及局域网部署与全链路联调验收记录。本文档与仓库最终主干代码（<code>main</code> 分支提交 <code>ac0c8d4</code>）保持逐项一致，作为课程答辩演示、软件使用与交付归档的权威技术依据。
+  </p>
+
+  <h2>1.2 项目定位与四大核心亮点</h2>
+  <p>
+    本项目严格遵循课程题目《某区域温度/湿度/气压数据发布订阅及分析处理系统》的四端逻辑拓扑（MQTT Broker、Publisher、Processor、Subscriber）与课程下发 JSON 数据格式规范，在此基础上结合同济大学嘉定校区智慧微气候监测场景，落实了四项差异化工程亮点：
+  </p>
+  <ol>
+    <li><strong>离线地理空间点位交互</strong>：构建嘉定校区 <code>800×500</code> 矢量离线 SVG 平面图，内置安楼北侧（<code>Zone_A</code>）、生态温室（<code>Zone_B</code>）、博楼屋顶（<code>Zone_C</code>）三座监测站；各站随告警等级与在线状态动态变色，点击点位一键联动全部仪表盘、预测曲线、相关性热力图与告警流，彻底规避答辩局域网无外网时在线地图白屏风险。</li>
+    <li><strong>非均匀时间轴四模型拟合与多维关联分析</strong>：针对原始气象数据每小时 <code>:00/:20/:50</code> 非等间隔采样特征，在数据处理端实现多项式+日周期谐波（<code>poly</code>）、滞后岭回归（<code>ridge</code>）、Holt 阻尼指数平滑（<code>holt</code>）与随机森林（<code>rf</code>）四模型同窗对比，实测温度拟合优度 <code>R²</code> 最高达 <code>0.967</code>（<code>RMSE 0.253 ℃</code>）；同步计算温-湿-压 3×3 皮尔逊相关系数矩阵并生成中文气象规律洞察。</li>
+    <li><strong>真实脏数据清洗与复合气象前兆告警</strong>：自动识别并过滤原始数据包中的空字符串 <code>""</code> 缺失值并实时统计清洗量；内置 5 条单指标阈值规则与 1 条“低气压（≤ 998 hPa）+ 高湿度（≥ 85%）”强降水前兆复合规则，触发时入库并经 MQTT 实时推送弹窗。</li>
+    <li><strong>三端独立高颜值图形界面与跨平台多机部署</strong>：发布端（PyQt6 桌面程序）、数据处理端（内置零 CDN <code>/monitor</code> 科学观测台）与订阅端（React + ECharts 单文件离线大屏）均具备独立图形界面，支持通过手机热点在 2–4 台 Windows / macOS 电脑间自由拆分部署，并支持三区独立 LWT 离线遗嘱与断线自动重连。</li>
+  </ol>
+
+  <h2>1.3 参考资料与技术选型总览</h2>
+  <table>
+    <thead>
+      <tr>
+        <th style="width: 18%;">系统模块</th>
+        <th style="width: 24%;">核心技术栈</th>
+        <th style="width: 18%;">通信与端口</th>
+        <th style="width: 40%;">职责与交付形态</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="center"><strong>MQTT Broker</strong><br/>(模块 A)</td>
+        <td>Eclipse Mosquitto 2.1.x<br/>(libwebsockets)</td>
+        <td class="center">TCP <code>1883</code><br/>WS <code>9001</code></td>
+        <td>局域网消息路由、QoS 1 投递确认、Retain 状态保留与 LWT 遗嘱分发；提供 Win/Mac 一键启动脚本。</td>
+      </tr>
+      <tr>
+        <td class="center"><strong>Publisher</strong><br/>(模块 B)</td>
+        <td>Python 3.9+ / PyQt6<br/>paho-mqtt 2.x / PyInstaller</td>
+        <td class="center">TCP Client → <code>1883</code></td>
+        <td>NDJSON 乱序解析、三区独立会话、1×/5×/10×/单步/暂停/重置回放与实时日志；支持打包独立可执行程序。</td>
+      </tr>
+      <tr>
+        <td class="center"><strong>Processor</strong><br/>(模块 C)</td>
+        <td>Python 3.9+ / FastAPI / SQLite WAL / scikit-learn / scipy / statsmodels</td>
+        <td class="center">TCP Client → <code>1883</code><br/>HTTP <code>8000</code></td>
+        <td>通配符入库清洗、四模型拟合预测、皮尔逊关联、告警引擎、7 个标准 REST API 与内置离线 <code>/monitor</code> 控制台。</td>
+      </tr>
+      <tr>
+        <td class="center"><strong>Subscriber</strong><br/>(模块 D)</td>
+        <td>React 19 / TypeScript / Vite / ECharts 6 / mqtt.js 5</td>
+        <td class="center">WS Client → <code>9001</code><br/>HTTP → <code>8000</code></td>
+        <td>动态 Topic 订阅管理、离线园区地图、实时仪表盘、预测双曲线与热力图；可构建为单个离线 <code>dist/index.html</code>。</td>
+      </tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ==================== SECTION 2: REQUIREMENTS ==================== -->
+<section>
+  <h1>2 系统需求说明与数据基准</h1>
+
+  <h2>2.1 业务场景与多区域监测站点规划</h2>
+  <p>
+    值班人员通过浏览器大屏实时监视校园内三个代表性微气候监测站。演示人员可在局域网另一台主机上启动发布端按倍速回放历史气象流；当安楼北侧站回放至 <code>2014-02-13T02:20:00</code>（相对湿度 <code>87%</code>、气压 <code>992 hPa</code>）时，数据处理端同时判定低气压与强降水前兆并推送告警，值班人员点击地图对应站点即可核对同刻历史读数、观察未来 4 小时预测趋势及三指标相关性。所有站点元数据统一定义在 <code>shared/zones.json</code> 中：
+  </p>
+  <table>
+    <thead>
+      <tr>
+        <th style="width: 11%;">站点编号</th>
+        <th style="width: 17%;">站点名称</th>
+        <th style="width: 15%;">所属分区</th>
+        <th style="width: 14%;">平面图坐标 (x,y)</th>
+        <th style="width: 17%;">模拟微气候偏移</th>
+        <th style="width: 26%;">数据生成策略与用途</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="center"><code>Zone_A</code></td>
+        <td>安楼北侧基准站</td>
+        <td>教学科研区</td>
+        <td class="num">(270, 190)</td>
+        <td class="center">无偏移（0 / 0 / 0）</td>
+        <td><strong>100% 原始课程真实数据</strong>，零篡改，用于跨端精确核对与基准拟合。</td>
+      </tr>
+      <tr>
+        <td class="center"><code>Zone_B</code></td>
+        <td>生态温室实验站</td>
+        <td>南侧绿地与大棚区</td>
+        <td class="num">(540, 330)</td>
+        <td class="center">T +3.5℃, H +6.0%<br/>P -0.5 hPa (σ=0.25)</td>
+        <td>确定性随机种子生成偏暖偏湿的半封闭温室微气候，易于触发高温/高湿告警。</td>
+      </tr>
+      <tr>
+        <td class="center"><code>Zone_C</code></td>
+        <td>博楼屋顶气象站</td>
+        <td>高层开阔通风区</td>
+        <td class="num">(560, 140)</td>
+        <td class="center">T -1.2℃, H -5.0%<br/>P -1.8 hPa (σ=0.20)</td>
+        <td>确定性随机种子生成较凉低气压的高层开阔环境，易于触发低温/低气压告警。</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>2.2 原始数据集体检与质量基准</h2>
+  <p>
+    课程群下发压缩包 <code>Temperature_Pressure_Humidity_IoTData.rar</code> 解压后包含 <code>temperature.txt</code>、<code>humidity.txt</code> 与 <code>pressure.txt</code> 三个文件。经完整脚本扫描体检，发现如下必须由工程架构显式处理的真实数据特征：
+  </p>
+  <ul>
+    <li><strong>多行 NDJSON 与行内乱序</strong>：每个文件共 <strong>116 行</strong>（每行 1 个独立 JSON 对象，代表 1 天，含 56–72 条采样），不可整文件 <code>json.loads()</code>；行内时间戳乱序且数值均为字符串，必须在加载与入库时按 ISO-8601 时间戳升序整理。</li>
+    <li><strong>非等间隔采样规律</strong>：覆盖 <code>2014-02-13T00:00:00</code> 至 <code>2014-06-08T23:50:00</code>（共 115 天），采样时刻固定为每小时 <code>:00</code>、<code>:20</code>、<code>:50</code>，间隔在 <strong>10 / 20 / 30 分钟</strong>间周期交替；因此预测模型必须基于真实时间轴或重采样等间隔网格建模，不可用数组下标替代时间。</li>
+    <li><strong>真实缺失脏数据与值域分布</strong>：三文件共存在 15/15/19 条空字符串 <code>""</code> 缺失值（三区合计 147 条）；全量三指标时间对齐交集为 <strong>8,203 条</strong>，全局皮尔逊相关性为 <code>T–H = -0.5328</code>、<code>H–P = -0.2748</code>、<code>T–P = +0.0854</code>。</li>
+  </ul>
+  <table>
+    <thead>
+      <tr>
+        <th style="width: 16%;">气象指标</th>
+        <th style="width: 12%;">单位</th>
+        <th style="width: 12%;">总时间点</th>
+        <th style="width: 10%;">空值数</th>
+        <th style="width: 12%;">有效值数</th>
+        <th style="width: 14%;">最小值 / 最大值</th>
+        <th style="width: 12%;">均值 / 中位数</th>
+        <th style="width: 12%;">首个有效值</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="center">温度 (<code>temperature</code>)</td>
+        <td class="center">℃</td>
+        <td class="num">8,222</td>
+        <td class="num">15</td>
+        <td class="num">8,207</td>
+        <td class="num">-3.0 / 25.0</td>
+        <td class="num">9.06 / 8.00</td>
+        <td class="num">4.0</td>
+      </tr>
+      <tr>
+        <td class="center">相对湿度 (<code>humidity</code>)</td>
+        <td class="center">RH%</td>
+        <td class="num">8,222</td>
+        <td class="num">15</td>
+        <td class="num">8,207</td>
+        <td class="num">12.0 / 100.0</td>
+        <td class="num">71.16 / 75.00</td>
+        <td class="num">66.0</td>
+      </tr>
+      <tr>
+        <td class="center">大气压强 (<code>pressure</code>)</td>
+        <td class="center">hPa</td>
+        <td class="num">8,222</td>
+        <td class="num">19</td>
+        <td class="num">8,203</td>
+        <td class="num">986.0 / 1038.0</td>
+        <td class="num">1013.64 / 1014.0</td>
+        <td class="num">995.0</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>2.3 功能需求与模块验收边界（F01–F09）</h2>
+  <table>
+    <thead>
+      <tr>
+        <th style="width: 13%;">需求编号</th>
+        <th style="width: 12%;">责任模块</th>
+        <th style="width: 35%;">功能操作描述</th>
+        <th style="width: 40%;">可量化验收标准</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="center"><strong>F01 数据导入</strong></td>
+        <td class="center">模块 B</td>
+        <td>导入原始或已分区 NDJSON 文件夹/文件，校验格式并展示记录总数、空值数与时间范围。</td>
+        <td>默认分区数据准确解析 73,998 条（含 147 条空值）；基准站气压 8,222 点含 19 空值，严格按采样时间升序排列。</td>
+      </tr>
+      <tr>
+        <td class="center"><strong>F02 回放控制</strong></td>
+        <td class="center">模块 B</td>
+        <td>支持勾选任意区域与指标组合，切换 1×/5×/10× 倍速或单步发送，支持开始、暂停、继续与重置。</td>
+        <td>暂停后不发新帧；单步仅推进 1 个采样时刻并等待 Broker QoS 1 确认；重置后回到首帧 <code>2014-02-13T00:00:00</code>。</td>
+      </tr>
+      <tr>
+        <td class="center"><strong>F03 连接与状态</strong></td>
+        <td class="center">模块 A、B</td>
+        <td>局域网启动 Broker；发布端上线、正常退出、异常中断与断网恢复自动重连。</td>
+        <td>上线/下线经 Retained <code>meta</code> 同步；强杀发布端后 Broker 立即投递 LWT <code>offline</code> 遗嘱，重连后续传。</td>
+      </tr>
+      <tr>
+        <td class="center"><strong>F04 清洗入库</strong></td>
+        <td class="center">模块 C</td>
+        <td>通配符订阅全量指标，自动过滤空值与非法值（保留合法 <code>0.0</code>），写入本地 SQLite。</td>
+        <td>按 <code>(zone_id, metric_type, timestamp)</code> 唯一索引幂等写入；重复回放总量不膨胀，清洗计数精确可查。</td>
+      </tr>
+      <tr>
+        <td class="center"><strong>F05 告警追溯</strong></td>
+        <td class="center">模块 C、D</td>
+        <td>逐点评估单指标与复合规则，入库 <code>alert_logs</code> 并经 MQTT <code>alert</code> 推送至大屏弹窗。</td>
+        <td>同站同时间戳复合告警不重复触发；大屏弹窗、告警列表与数据库记录严格一一对应。</td>
+      </tr>
+      <tr>
+        <td class="center"><strong>F06 拟合预测</strong></td>
+        <td class="center">模块 C、D</td>
+        <td>选择区域、指标、窗口与模型执行拟合与短期预测，展示实测/拟合/预测曲线与误差，并计算三指标相关性。</td>
+        <td>至少提供 4 种模型对比；输出真实 <code>RMSE</code>、<code>MAE</code>、<code>R²</code> 及 3×3 皮尔逊矩阵；样本不足 12 条时明确提示原因。</td>
+      </tr>
+      <tr>
+        <td class="center"><strong>F07 动态订阅</strong></td>
+        <td class="center">模块 D</td>
+        <td>图形化勾选默认主题或输入合法自定义通配符 Topic 动态订阅/取消订阅，查看消息计数与延迟。</td>
+        <td>取消某指标后对应卡片停止更新且显示“未订阅”，其余主题不受影响；展示订阅 RTT 往返延迟（ms）。</td>
+      </tr>
+      <tr>
+        <td class="center"><strong>F08 地图联动</strong></td>
+        <td class="center">模块 D</td>
+        <td>在嘉定校区离线平面图上展示 3 站在线状态与告警色标，点击任意点位切换监控视图。</td>
+        <td>切换站点后顶部标题、实时卡片、趋势预测、相关性热力图与告警记录同步刷新至目标区域。</td>
+      </tr>
+      <tr>
+        <td class="center"><strong>F09 监控导出</strong></td>
+        <td class="center">模块 C</td>
+        <td>数据处理端自带图形化状态控制台（<code>/monitor</code>），支持按区/指标导出 UTF-8 CSV 报表。</td>
+        <td>零外部 CDN 离线可渲染；导出 CSV 表头为 <code>zone_id,metric_type,timestamp,value</code>，与库中记录完全一致。</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>2.4 气象告警规则与非功能质量要求</h2>
+  <p>
+    告警阈值严格依据第 2.2 节真实数据分布制定（避免脱离实际值域导致演示永不触发），集中配置在 <code>shared/zones.json</code> 中供全系统共享：
+  </p>
+  <table>
+    <thead>
+      <tr>
+        <th style="width: 19%;">规则编码</th>
+        <th style="width: 15%;">监测指标</th>
+        <th style="width: 30%;">触发判定条件（含边界）</th>
+        <th style="width: 12%;">告警等级</th>
+        <th style="width: 24%;">业务含义与前端色标</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="center"><code>LOW_TEMP</code></td>
+        <td class="center"><code>temperature</code></td>
+        <td class="center">温度 ≤ <code>0.0 ℃</code></td>
+        <td class="center"><code>warning</code></td>
+        <td>低温霜冻预警（橙色预警）</td>
+      </tr>
+      <tr>
+        <td class="center"><code>HIGH_TEMP</code></td>
+        <td class="center"><code>temperature</code></td>
+        <td class="center">温度 ≥ <code>22.0 ℃</code></td>
+        <td class="center"><code>warning</code></td>
+        <td>高温偏热提示（橙色预警）</td>
+      </tr>
+      <tr>
+        <td class="center"><code>HIGH_HUMIDITY</code></td>
+        <td class="center"><code>humidity</code></td>
+        <td class="center">湿度 ≥ <code>92.0 %</code></td>
+        <td class="center"><code>warning</code></td>
+        <td>高湿凝露预警（橙色预警）</td>
+      </tr>
+      <tr>
+        <td class="center"><code>LOW_HUMIDITY</code></td>
+        <td class="center"><code>humidity</code></td>
+        <td class="center">湿度 ≤ <code>30.0 %</code></td>
+        <td class="center"><code>info</code></td>
+        <td>空气干燥提示（蓝色提示）</td>
+      </tr>
+      <tr>
+        <td class="center"><code>LOW_PRESSURE</code></td>
+        <td class="center"><code>pressure</code></td>
+        <td class="center">气压 ≤ <code>995.0 hPa</code></td>
+        <td class="center"><code>warning</code></td>
+        <td>低气压异常预警（橙色预警）</td>
+      </tr>
+      <tr class="highlight">
+        <td class="center"><code>STORM_PRECURSOR</code></td>
+        <td class="center"><code>composite</code></td>
+        <td class="center">同站同刻：气压 ≤ <code>998.0 hPa</code> 且 湿度 ≥ <code>85.0 %</code></td>
+        <td class="center"><code>critical</code></td>
+        <td>强降水/天气突变前兆（红色严重）</td>
+      </tr>
+    </tbody>
+  </table>
+  <div class="note-box">
+    <strong>非功能质量铁律</strong>：① <strong>时间轴保真</strong>：倍速回放时所有入库与预测均以原始传感器 <code>timestamp</code> 为横轴，不以系统墙上时间替代；② <strong>零外网依赖</strong>：地图、字体回退、图表与 <code>/monitor</code> 页面均支持纯局域网/手机热点离线运行；③ <strong>跨平台一致</strong>：全项目支持 Windows 10/11 与 macOS (Intel/Apple Silicon) 及 Python 3.9–3.13 运行。
+  </div>
+</section>
+
+<!-- ==================== SECTION 3: ARCHITECTURE & INTERFACES ==================== -->
+<section>
+  <h1>3 系统总体架构与通信接口规约</h1>
+
+  <h2>3.1 四端分布式拓扑与双通道数据流</h2>
+  <p>
+    系统采用<strong>“实时流经 MQTT、历史与分析经 REST API”</strong>的双通道解耦架构，将物理部署与逻辑职责彻底分离。四个逻辑终端既可在单机并行运行，也可在答辩现场通过手机热点分布部署在 2–4 台笔记本电脑上。系统总体网络拓扑、协议端口与数据流向如图 1 所示。
+  </p>
+
+  <div class="figure">
+    <div class="figure-frame">
+      <svg viewBox="0 0 820 330" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#374151" />
+          </marker>
+          <marker id="arrDash" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#6b7280" />
+          </marker>
+        </defs>
+        <rect x="4" y="4" width="812" height="322" rx="6" fill="#fafafa" stroke="#d1d5db" stroke-width="1"/>
+        <text x="410" y="26" text-anchor="middle" font-size="12" font-weight="700" fill="#111827">微气候分布式监测与预测系统 — 四端拓扑与双通道数据流架构</text>
+
+        <!-- Publisher Box (Left) -->
+        <rect x="24" y="54" width="185" height="176" rx="4" fill="#ffffff" stroke="#374151" stroke-width="1.3"/>
+        <rect x="24" y="54" width="185" height="28" rx="4" fill="#f3f4f6" stroke="#374151" stroke-width="1.3"/>
+        <text x="116" y="72" text-anchor="middle" font-size="10.5" font-weight="700" fill="#111827">主机 B · 发布端 (Publisher)</text>
+        <text x="116" y="98" text-anchor="middle" font-size="9" fill="#374151">PyQt6 桌面端 / data_loader</text>
+        <line x1="36" y1="108" x2="197" y2="108" stroke="#e5e7eb" stroke-width="1"/>
+        <text x="36" y="125" font-size="8.6" fill="#4b5563">• 解析 116 行 NDJSON (3区)</text>
+        <text x="36" y="142" font-size="8.6" fill="#4b5563">• 3 个独立 MqttSession 会话</text>
+        <text x="36" y="159" font-size="8.6" fill="#4b5563">• 每区独立 LWT 离线遗嘱</text>
+        <text x="36" y="176" font-size="8.6" fill="#4b5563">• 1×/5×/10× / 单步 / 暂停</text>
+        <text x="36" y="193" font-size="8.6" fill="#4b5563">• QoS 1 逐帧 ACK 确认日志</text>
+        <text x="36" y="216" font-size="8.2" fill="#6b7280">输入: shared/sample_data/zones/</text>
+
+        <!-- Broker Box (Center-Top) -->
+        <rect x="285" y="48" width="240" height="92" rx="4" fill="#ffffff" stroke="#111827" stroke-width="1.6"/>
+        <rect x="285" y="48" width="240" height="26" rx="4" fill="#e5e7eb" stroke="#111827" stroke-width="1.6"/>
+        <text x="405" y="65" text-anchor="middle" font-size="10.5" font-weight="700" fill="#111827">主机 A · MQTT 代理服务端 (Broker)</text>
+        <text x="405" y="90" text-anchor="middle" font-size="9.2" font-weight="600" fill="#1f2937">Eclipse Mosquitto 2.1.4</text>
+        <text x="405" y="107" text-anchor="middle" font-size="8.5" fill="#4b5563">Listener TCP :1883  ｜  WebSocket :9001</text>
+        <text x="405" y="123" text-anchor="middle" font-size="8.2" fill="#6b7280">QoS 1 路由 · Retain 状态保留 · LWT 遗嘱分发</text>
+
+        <!-- Processor Box (Center-Bottom) -->
+        <rect x="275" y="178" width="260" height="132" rx="4" fill="#ffffff" stroke="#374151" stroke-width="1.3"/>
+        <rect x="275" y="178" width="260" height="26" rx="4" fill="#f3f4f6" stroke="#374151" stroke-width="1.3"/>
+        <text x="405" y="195" text-anchor="middle" font-size="10.5" font-weight="700" fill="#111827">主机 A/C · 数据处理与预测端 (Processor)</text>
+        <text x="288" y="220" font-size="8.6" fill="#374151">• MQTTIngestor: 订阅 microclimate/+/+ 清洗空值</text>
+        <text x="288" y="236" font-size="8.6" fill="#374151">• MicroclimateDB: SQLite WAL 持久化 + CSV 导出</text>
+        <text x="288" y="252" font-size="8.6" fill="#374151">• Analytics: 四模型预测(rf/ridge/poly/holt) + 皮尔逊</text>
+        <text x="288" y="268" font-size="8.6" fill="#374151">• AlertEngine: 6 规则评估并回推 /alert 主题</text>
+        <text x="288" y="284" font-size="8.6" fill="#374151">• FastAPI (:8000): REST API + 离线 /monitor 控制台</text>
+        <text x="288" y="300" font-size="8.2" fill="#6b7280">依赖: shared/zones.json &amp; shared/protocol.py</text>
+
+        <!-- Subscriber Box (Right) -->
+        <rect x="605" y="54" width="192" height="226" rx="4" fill="#ffffff" stroke="#374151" stroke-width="1.3"/>
+        <rect x="605" y="54" width="192" height="28" rx="4" fill="#f3f4f6" stroke="#374151" stroke-width="1.3"/>
+        <text x="701" y="72" text-anchor="middle" font-size="10.5" font-weight="700" fill="#111827">主机 C · 订阅大屏 (Subscriber)</text>
+        <text x="701" y="98" text-anchor="middle" font-size="9" fill="#374151">React 19 + TS + ECharts + mqtt.js</text>
+        <line x1="617" y1="108" x2="785" y2="108" stroke="#e5e7eb" stroke-width="1"/>
+        <text x="617" y="125" font-size="8.6" fill="#4b5563">• 动态 Topic 勾选/自定义订阅</text>
+        <text x="617" y="142" font-size="8.6" fill="#4b5563">• 实时消息计数与 RTT 延迟</text>
+        <text x="617" y="159" font-size="8.6" fill="#4b5563">• 嘉定校区离线 SVG 交互地图</text>
+        <text x="617" y="176" font-size="8.6" fill="#4b5563">• 温/湿/压实时卡片 + 迷你曲线</text>
+        <text x="617" y="193" font-size="8.6" fill="#4b5563">• 历史 + 12 步预测双曲线图</text>
+        <text x="617" y="210" font-size="8.6" fill="#4b5563">• 3×3 皮尔逊相关性热力矩阵</text>
+        <text x="617" y="227" font-size="8.6" fill="#4b5563">• 实时告警 Toast 弹窗与日志</text>
+        <text x="617" y="244" font-size="8.6" fill="#4b5563">• 模拟演示 / 真实联调一键切换</text>
+        <text x="617" y="268" font-size="8.2" fill="#6b7280">支持单文件 dist/index.html 交付</text>
+
+        <!-- Arrows -->
+        <!-- Publisher -> Broker -->
+        <line x1="209" y1="94" x2="283" y2="94" stroke="#374151" stroke-width="1.3" marker-end="url(#arr)"/>
+        <text x="246" y="86" text-anchor="middle" font-size="8" fill="#374151">MQTT TCP</text>
+        <text x="246" y="106" text-anchor="middle" font-size="7.8" fill="#6b7280">1883 / QoS 1</text>
+
+        <!-- Broker <-> Processor -->
+        <line x1="382" y1="140" x2="382" y2="176" stroke="#374151" stroke-width="1.3" marker-end="url(#arr)"/>
+        <text x="342" y="162" text-anchor="middle" font-size="7.8" fill="#374151">订阅 +/+ (TCP)</text>
+        <line x1="428" y1="178" x2="428" y2="142" stroke="#6b7280" stroke-width="1.2" stroke-dasharray="4 2" marker-end="url(#arrDash)"/>
+        <text x="468" y="162" text-anchor="middle" font-size="7.8" fill="#6b7280">回推 /alert</text>
+
+        <!-- Broker -> Subscriber (WS 9001) -->
+        <line x1="525" y1="94" x2="603" y2="94" stroke="#374151" stroke-width="1.3" marker-end="url(#arr)"/>
+        <text x="564" y="86" text-anchor="middle" font-size="8" fill="#374151">MQTT WS</text>
+        <text x="564" y="106" text-anchor="middle" font-size="7.8" fill="#6b7280">9001 实时流</text>
+
+        <!-- Processor -> Subscriber (HTTP 8000) -->
+        <line x1="535" y1="234" x2="603" y2="234" stroke="#374151" stroke-width="1.3" marker-end="url(#arr)"/>
+        <text x="569" y="225" text-anchor="middle" font-size="8" fill="#374151">HTTP JSON</text>
+        <text x="569" y="246" text-anchor="middle" font-size="7.8" fill="#6b7280">8000 预测/关联</text>
+
+        <!-- Shared Layer bar at bottom-left -->
+        <rect x="24" y="246" width="185" height="64" rx="4" fill="#f3f4f6" stroke="#9ca3af" stroke-width="1" stroke-dasharray="4 2"/>
+        <text x="116" y="266" text-anchor="middle" font-size="9.2" font-weight="700" fill="#1f2937">共享协议与配置层 (shared/)</text>
+        <text x="116" y="282" text-anchor="middle" font-size="8.1" fill="#4b5563">zones.json · protocol.py</text>
+        <text x="116" y="297" text-anchor="middle" font-size="8.1" fill="#4b5563">self_check.py · mock_publisher.py</text>
+      </svg>
+    </div>
+    <div class="figure-caption">图 1 系统四端分布式网络拓扑与双通道数据流架构图</div>
+  </div>
+
+  <h2>3.2 MQTT 主题层级、Payload 格式与 LWT 策略</h2>
+  <p>
+    系统采用树状分层主题 <code>microclimate/{zone_id}/{suffix}</code>，由 <code>shared/protocol.py</code> 提供统一的构建与解析函数，确保发布端、处理端与订阅端零协议分歧：
+  </p>
+  <table>
+    <thead>
+      <tr>
+        <th style="width: 30%;">MQTT Topic</th>
+        <th style="width: 13%;">发布方</th>
+        <th style="width: 16%;">订阅方</th>
+        <th style="width: 11%;">QoS / Retain</th>
+        <th style="width: 30%;">Payload 规范与业务说明</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><code>microclimate/{zone_id}/temperature</code></td>
+        <td class="center">Publisher</td>
+        <td class="center">Processor, Sub</td>
+        <td class="center">1 / False</td>
+        <td>严格兼容课程格式：<code>{"2014-02-13T06:20:00": 3.0}</code>（℃），接收端同时兼容数字与数字字符串。</td>
+      </tr>
+      <tr>
+        <td><code>microclimate/{zone_id}/humidity</code></td>
+        <td class="center">Publisher</td>
+        <td class="center">Processor, Sub</td>
+        <td class="center">1 / False</td>
+        <td>相对湿度（RH%），空字符串 <code>""</code> 由 Processor 过滤并计入清洗统计。</td>
+      </tr>
+      <tr>
+        <td><code>microclimate/{zone_id}/pressure</code></td>
+        <td class="center">Publisher</td>
+        <td class="center">Processor, Sub</td>
+        <td class="center">1 / False</td>
+        <td>大气压强（hPa），支持单键与多键字典遍历。</td>
+      </tr>
+      <tr>
+        <td><code>microclimate/{zone_id}/meta</code></td>
+        <td class="center">Publisher</td>
+        <td class="center">Processor, Sub</td>
+        <td class="center">1 / <strong>True</strong></td>
+        <td>含站名、区域、平面图 <code>(x,y)</code>、经纬度与 <code>status</code>（<code>online</code>/<code>offline</code>）；同时绑定 LWT 遗嘱。</td>
+      </tr>
+      <tr>
+        <td><code>microclimate/{zone_id}/alert</code></td>
+        <td class="center">Processor</td>
+        <td class="center">Subscriber</td>
+        <td class="center">1 / False</td>
+        <td>含 <code>id</code>、<code>zone_id</code>、<code>metric_type</code>、<code>value</code>、<code>threshold</code>、<code>level</code>、<code>rule_code</code>、<code>message</code>、<code>timestamp</code>。</td>
+      </tr>
+    </tbody>
+  </table>
+  <p>
+    <strong>防循环约定</strong>：Processor 订阅通配符 <code>microclimate/+/+</code>，收到消息后若后缀为 <code>alert</code> 立即返回，彻底杜绝自发自收死循环。
+  </p>
+
+  <h2>3.3 数据处理端 HTTP REST API 契约</h2>
+  <p>
+    数据处理端基于 FastAPI 在 <code>:8000</code> 端口暴露标准 REST API（全量开启 CORS 允许局域网跨机访问），统一返回 <code>{"code": 0, "message": "ok", "data": ...}</code> 信封结构：
+  </p>
+  <table>
+    <thead>
+      <tr>
+        <th style="width: 26%;">方法与路径</th>
+        <th style="width: 24%;">关键查询参数</th>
+        <th style="width: 50%;">核心返回 <code>data</code> 结构与用途</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><code>GET /api/v1/health</code></td>
+        <td>无</td>
+        <td>返回 Broker 连接状态、总入库条数、清洗丢弃数、告警总数与活跃区域列表。</td>
+      </tr>
+      <tr>
+        <td><code>GET /api/v1/zones</code></td>
+        <td>无</td>
+        <td>返回所有监测站元数据、平面图坐标、在线状态、最新告警等级与最新温/湿/压读数。</td>
+      </tr>
+      <tr>
+        <td><code>GET /api/v1/history</code></td>
+        <td><code>zone_id</code>, <code>metric</code>, <code>limit</code>, <code>start</code>, <code>end</code></td>
+        <td>按采样时间升序返回历史读数数组 <code>series: [{timestamp, value}]</code> 及单位。</td>
+      </tr>
+      <tr>
+        <td><code>GET /api/v1/predict</code></td>
+        <td><code>zone_id</code>, <code>metric</code>, <code>window=72</code>, <code>horizon=12</code>, <code>model=poly</code></td>
+        <td>支持 <code>poly</code>/<code>ridge</code>/<code>holt</code>/<code>rf</code>；返回 <code>metrics:{rmse,mae,r2}</code>、<code>history</code>、<code>fitted</code> 与 <code>forecast</code>。</td>
+      </tr>
+      <tr>
+        <td><code>GET /api/v1/predict/compare</code></td>
+        <td><code>zone_id</code>, <code>metric</code>, <code>window=72</code>, <code>horizon=12</code></td>
+        <td>同窗口并发评估 4 种模型并按 <code>RMSE</code> 升序返回精度对比表与下一步预测值。</td>
+      </tr>
+      <tr>
+        <td><code>GET /api/v1/correlation</code></td>
+        <td><code>zone_id</code>, <code>window=300</code></td>
+        <td>对三指标按时间戳精确对齐，返回 3×3 皮尔逊 <code>matrix</code>、<code>scatter_th</code> 散点与中文 <code>insights</code>。</td>
+      </tr>
+      <tr>
+        <td><code>GET /api/v1/alerts</code></td>
+        <td><code>zone_id</code>, <code>level</code>, <code>limit=50</code></td>
+        <td>按告警 ID 倒序返回持久化告警日志，支持按区域和等级筛选。</td>
+      </tr>
+      <tr>
+        <td><code>GET /api/v1/export/csv</code></td>
+        <td><code>zone_id</code>, <code>metric</code>（均可选）</td>
+        <td>流式导出 UTF-8 CSV 报表文件（<code>microclimate_export.csv</code>）。</td>
+      </tr>
+      <tr>
+        <td><code>GET /monitor</code></td>
+        <td>无</td>
+        <td>数据处理端内置离线图形监控台（纯 HTML5 + SVG，零外部 CDN 依赖）。</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>3.4 SQLite 物理表结构与并发持久化设计</h2>
+  <p>
+    数据处理端在 <code>processor/data/microclimate.db</code> 中维护 3 张核心物理表，并显式启用 <code>PRAGMA journal_mode=WAL</code> 与 <code>synchronous=NORMAL</code> 模式配合线程锁，彻底避免高倍速 MQTT 写入与前端并发轮询之间的 <code>database is locked</code> 冲突：
+  </p>
+  <div class="code-block"><span class="code-tag">SQL</span>-- 1. 传感器时序读数表（唯一索引配合 INSERT OR REPLACE 实现重复回放幂等）
+CREATE TABLE IF NOT EXISTS sensor_readings (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    zone_id     TEXT NOT NULL,
+    metric_type TEXT NOT NULL,   -- 'temperature' | 'humidity' | 'pressure'
+    timestamp   TEXT NOT NULL,   -- ISO-8601 原始传感器采样时间
+    value       REAL NOT NULL,
+    received_at TEXT NOT NULL    -- 服务端入库时刻
+);
+CREATE UNIQUE INDEX IF NOT EXISTS uq_readings_zone_metric_ts
+    ON sensor_readings(zone_id, metric_type, timestamp);
+
+-- 2. 传感器点位元数据表（保留最新在线状态与平面图坐标）
+CREATE TABLE IF NOT EXISTS sensor_zones (
+    zone_id TEXT PRIMARY KEY, name TEXT NOT NULL, area TEXT DEFAULT '',
+    x REAL DEFAULT 0, y REAL DEFAULT 0, lat REAL DEFAULT 0, lng REAL DEFAULT 0,
+    status TEXT DEFAULT 'offline', updated_at TEXT NOT NULL
+);
+
+-- 3. 异常告警日志表（支持按区域与时间倒序快速检索）
+CREATE TABLE IF NOT EXISTS alert_logs (
+    id INTEGER PRIMARY KEY AUTOINCREMENT, zone_id TEXT NOT NULL, metric_type TEXT NOT NULL,
+    value REAL NOT NULL, threshold REAL NOT NULL, level TEXT NOT NULL,
+    rule_code TEXT NOT NULL, message TEXT NOT NULL, timestamp TEXT NOT NULL, created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_alerts_created ON alert_logs(created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_alerts_zone_ts ON alert_logs(zone_id, timestamp DESC);</div>
+</section>
+
+<!-- ==================== SECTION 4: MODULE DETAILED DESIGN ==================== -->
+<section>
+  <h1>4 四大模块详细设计与核心算法</h1>
+
+  <h2>4.1 消息代理与共享基础设施（模块 A · <code>broker/</code> &amp; <code>shared/</code>）</h2>
+  <p>
+    模块 A 负责全项目的通信中枢、协议单点真相与自动化集成验证：
+  </p>
+  <ul>
+    <li><strong>双协议 Mosquitto 配置（<code>broker/mosquitto.conf</code>）</strong>：监听 <code>0.0.0.0:1883</code>（标准 TCP）与 <code>0.0.0.0:9001</code>（WebSocket），允许局域网匿名连接并开启连接与错误日志输出，便于答辩实时观察客户端上下线与 LWT 触发。跨平台启动脚本 <code>start_broker_mac.sh</code> 自动兼容 Apple Silicon <code>/opt/homebrew/sbin/mosquitto</code> 与 <code>/usr/local/sbin/mosquitto</code>，并自动打印本机局域网 IP；<code>start_broker_win.bat</code> 自动检索 Windows 默认安装目录。</li>
+    <li><strong>共享协议与分区数据生成（<code>shared/protocol.py</code> &amp; <code>prepare_zones_data.py</code>）</strong>：统一实现 Topic 构造/解析、课程格式 JSON 编解码及空值计数；以固定随机种子基于原始文件生成 <code>Zone_B</code>、<code>Zone_C</code> 数据集并原样保留空值位置，保证全组数据 100% 可复现。</li>
+    <li><strong>双模式全链路自动化自测（<code>shared/scripts/self_check.py</code>）</strong>：在临时随机端口拉起隔离 Mosquitto，同时挂载 TCP 与 WebSocket 订阅者、运行模块 C 入库与告警逻辑，支持 200 轮三区全量回放校验与 <code>--lwt</code> 异常中断遗嘱校验。</li>
+  </ul>
+
+  <h2>4.2 数据采集与发布端详细设计（模块 B · <code>publisher/</code>）</h2>
+  <p>
+    模块 B 基于 <code>PyQt6</code> 与 <code>paho-mqtt 2.x</code> 构建，严格分离数据解析（<code>data_loader.py</code>）、多会话 MQTT 传输（<code>mqtt_client.py</code>）与桌面交互界面（<code>ui/main_window.py</code>），并配套 <code>publisher.spec</code> 支持 PyInstaller 打包。
+  </p>
+  <h3>核心类与可靠传输机制</h3>
+  <table>
+    <thead>
+      <tr>
+        <th style="width: 24%;">核心类 / 模块</th>
+        <th style="width: 30%;">关键方法与数据结构</th>
+        <th style="width: 46%;">详细设计要点</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><code>Dataset</code> / <code>Frame</code><br/>(<code>data_loader.py</code>)</td>
+        <td><code>load_dataset(path)</code><br/><code>dataset.frames(zones, metrics)</code></td>
+        <td>逐行校验 UTF-8 与 ISO-8601 时间戳、检测重复键与非法浮点数，自动兼容导入原始三文件或已分区目录，按采样时刻升序打包成 <code>Frame(timestamp, readings)</code>。</td>
+      </tr>
+      <tr>
+        <td><code>_ZoneConnection</code><br/>(<code>mqtt_client.py</code>)</td>
+        <td><code>_set_will()</code>, <code>_on_connect()</code><br/><code>begin_close()</code>, <code>stop(use_will)</code></td>
+        <td><strong>每区域独立 MQTT 客户端连接</strong>：因 MQTT 3.1.1 规定单连接仅允许注册一条遗嘱，为 <code>Zone_A/B/C</code> 分别建立会话并设置 <code>will_set(status="offline", qos=1, retain=True)</code>，确保任意单站异常断线均独立触发准确离线状态。</td>
+      </tr>
+      <tr>
+        <td><code>MqttSession</code><br/>(<code>mqtt_client.py</code>)</td>
+        <td><code>connect(host, port, zones)</code><br/><code>publish_frame(frame)</code>, <code>close()</code></td>
+        <td>基于 <code>SimpleQueue</code> 追踪每条 QoS 1 消息的 <code>mid</code> 确认，确保当前采样时刻全部读数获 Broker ACK 后再推进下一帧；正常关闭时等待 1.5s 离线确认，超时则主动断 TCP 交由 Broker 投递遗嘱。</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="figure">
+    <div class="figure-frame">
+      <img src="assets/publisher_gui.png" alt="Publisher PyQt6 桌面端运行界面" style="max-height: 295px; width: auto;" />
+    </div>
+    <div class="figure-caption">图 2 发布端（PyQt6 桌面程序）实机运行界面：支持 Broker 连接配置、73,998 条三区样本解析、倍速/单步控制与 QoS 1 实时发包日志</div>
+  </div>
+</section>
+
+<section>
+  <h2>4.3 数据处理、预测与告警引擎详细设计（模块 C · <code>processor/</code>）</h2>
+  <p>
+    模块 C 是全系统的存储、计算与告警中枢，采用异步后台 MQTT 订阅线程与 FastAPI Web 服务协同工作。内部模块分层与核心数据流如图 3 所示。
+  </p>
+
+  <div class="figure">
+    <div class="figure-frame">
+      <svg viewBox="0 0 820 205" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <marker id="arr2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#374151" />
+          </marker>
+        </defs>
+        <rect x="4" y="4" width="812" height="197" rx="6" fill="#fafafa" stroke="#d1d5db" stroke-width="1"/>
+        <text x="410" y="24" text-anchor="middle" font-size="11.2" font-weight="700" fill="#111827">模块 C（Processor）内部数据管线与分析引擎架构</text>
+
+        <!-- Box 1: MQTTIngestor -->
+        <rect x="20" y="44" width="165" height="136" rx="4" fill="#ffffff" stroke="#374151" stroke-width="1.2"/>
+        <rect x="20" y="44" width="165" height="24" rx="4" fill="#f3f4f6" stroke="#374151" stroke-width="1.2"/>
+        <text x="102" y="60" text-anchor="middle" font-size="9.5" font-weight="700" fill="#111827">MQTTIngestor</text>
+        <text x="30" y="84" font-size="8.2" fill="#4b5563">• 订阅 microclimate/+/+</text>
+        <text x="30" y="100" font-size="8.2" fill="#4b5563">• 忽略 /alert 防循环</text>
+        <text x="30" y="116" font-size="8.2" fill="#4b5563">• 清洗 "" 与非法数值</text>
+        <text x="30" y="132" font-size="8.2" fill="#4b5563">• 累计 dropped_records</text>
+        <text x="30" y="148" font-size="8.2" fill="#4b5563">• 40 条环形日志缓存</text>
+        <text x="30" y="166" font-size="8" fill="#6b7280">自动重连 1–10s 退避</text>
+
+        <!-- Box 2: SQLite WAL -->
+        <rect x="225" y="44" width="165" height="60" rx="4" fill="#ffffff" stroke="#374151" stroke-width="1.2"/>
+        <rect x="225" y="44" width="165" height="22" rx="4" fill="#f3f4f6" stroke="#374151" stroke-width="1.2"/>
+        <text x="307" y="59" text-anchor="middle" font-size="9.3" font-weight="700" fill="#111827">MicroclimateDB (SQLite)</text>
+        <text x="235" y="81" font-size="8.1" fill="#4b5563">WAL 并发读写 · 唯一索引幂等</text>
+        <text x="235" y="95" font-size="8.1" fill="#4b5563">三指标对齐聚合 · CSV 导出</text>
+
+        <!-- Box 3: AlertEngine -->
+        <rect x="225" y="118" width="165" height="62" rx="4" fill="#ffffff" stroke="#374151" stroke-width="1.2"/>
+        <rect x="225" y="118" width="165" height="22" rx="4" fill="#f3f4f6" stroke="#374151" stroke-width="1.2"/>
+        <text x="307" y="133" text-anchor="middle" font-size="9.3" font-weight="700" fill="#111827">AlertEngine (规则引擎)</text>
+        <text x="235" y="155" font-size="8.1" fill="#4b5563">5 单指标 + 1 复合前兆规则</text>
+        <text x="235" y="169" font-size="8.1" fill="#4b5563">LRU 滑动桶 + 同刻去重回推</text>
+
+        <!-- Box 4: Analytics -->
+        <rect x="430" y="44" width="175" height="136" rx="4" fill="#ffffff" stroke="#374151" stroke-width="1.2"/>
+        <rect x="430" y="44" width="175" height="24" rx="4" fill="#f3f4f6" stroke="#374151" stroke-width="1.2"/>
+        <text x="517" y="60" text-anchor="middle" font-size="9.5" font-weight="700" fill="#111827">Analytics 分析预测引擎</text>
+        <text x="440" y="84" font-size="8.2" fill="#111827" font-weight="600">predictor.py (4 模型)：</text>
+        <text x="440" y="99" font-size="8" fill="#4b5563">• poly: 3次多项式+日周期谐波</text>
+        <text x="440" y="113" font-size="8" fill="#4b5563">• ridge: 20m重采样滞后岭回归</text>
+        <text x="440" y="127" font-size="8" fill="#4b5563">• holt: 阻尼线性指数平滑</text>
+        <text x="440" y="141" font-size="8" fill="#4b5563">• rf: 随机森林滚动预测</text>
+        <text x="440" y="158" font-size="8.2" fill="#111827" font-weight="600">correlation.py：</text>
+        <text x="440" y="171" font-size="8" fill="#4b5563">• 3×3 皮尔逊矩阵 + 气象洞察</text>
+
+        <!-- Box 5: FastAPI + Monitor UI -->
+        <rect x="642" y="44" width="158" height="136" rx="4" fill="#ffffff" stroke="#111827" stroke-width="1.4"/>
+        <rect x="642" y="44" width="158" height="24" rx="4" fill="#e5e7eb" stroke="#111827" stroke-width="1.4"/>
+        <text x="721" y="60" text-anchor="middle" font-size="9.5" font-weight="700" fill="#111827">FastAPI 服务与 GUI</text>
+        <text x="652" y="84" font-size="8.2" fill="#4b5563">• /api/v1/health &amp; zones</text>
+        <text x="652" y="100" font-size="8.2" fill="#4b5563">• /api/v1/history</text>
+        <text x="652" y="116" font-size="8.2" fill="#4b5563">• /api/v1/predict[/compare]</text>
+        <text x="652" y="132" font-size="8.2" fill="#4b5563">• /api/v1/correlation</text>
+        <text x="652" y="148" font-size="8.2" fill="#4b5563">• /api/v1/alerts &amp; export/csv</text>
+        <text x="652" y="166" font-size="8.2" font-weight="600" fill="#111827">• /monitor 离线可视化台</text>
+
+        <!-- Arrows -->
+        <line x1="185" y1="74" x2="223" y2="74" stroke="#374151" stroke-width="1.2" marker-end="url(#arr2)"/>
+        <line x1="185" y1="148" x2="223" y2="148" stroke="#374151" stroke-width="1.2" marker-end="url(#arr2)"/>
+        <line x1="307" y1="118" x2="307" y2="106" stroke="#374151" stroke-width="1.1" marker-end="url(#arr2)"/>
+        <line x1="390" y1="74" x2="428" y2="74" stroke="#374151" stroke-width="1.2" marker-end="url(#arr2)"/>
+        <line x1="605" y1="112" x2="640" y2="112" stroke="#374151" stroke-width="1.2" marker-end="url(#arr2)"/>
+      </svg>
+    </div>
+    <div class="figure-caption">图 3 数据处理与分析引擎（模块 C）内部数据管线与核心组件协作图</div>
+  </div>
+
+  <h3>4.3.1 非均匀时间轴四模型拟合与预测算法</h3>
+  <p>
+    由于课程原始数据每小时按 <code>:00</code>、<code>:20</code>、<code>:50</code> 采样（步长 10/20/30 分钟交替）且具备明显 24 小时昼夜周期，<code>processor/analytics/predictor.py</code> 针对不同算法特点分别设计了时间轴对齐策略，并在输出阶段按物理边界裁剪（相对湿度限制在 <code>[0, 100]%</code>，气压限制在 <code>[940, 1070] hPa</code>）：
+  </p>
+  <div class="code-block"><span class="code-tag">ALGORITHM</span>1. 时间轴解析：将窗口内 ISO-8601 时间戳转换为相对起始时刻的连续小时数 t_hours，避免把非等间隔点误当等步长序列。
+2. 四种模型拟合与未来 12 步（步长 20 分钟，共 +4 小时）外推策略：
+   - poly（多项式 + 日周期谐波回归）：构造 [t, t², t³] 与 24h/12h/8h 傅里叶谐波 sin/cos 特征，经 StandardScaler +
+     Ridge(solver="svd") 拟合；未来外推采用 tanh 阻尼时间项并附加尾部残差指数衰减平滑衔接，彻底防止高阶外推发散。
+   - ridge（滞后特征岭回归 AR）：先线性插值重采样到等间距 20 分钟网格，提取滞后项 (y[t-1], y[t-2], y[t-3], y[t-6])、
+     一阶差分、滑动均值与 24h 周期特征训练标准化岭回归，迭代多步滚动预测，并将拟合曲线映射回原始精确采样时间戳。
+   - holt（阻尼线性趋势指数平滑）：在 20 分钟均匀网格上调用 statsmodels.Holt(damped_trend=True) 极大似然优化（MLE）。
+   - rf（随机森林时序回归）：基于同一滞后与日周期特征矩阵训练轻量级 RandomForestRegressor(n_estimators=60, max_depth=8)，
+     迭代多步滚动外推并映射拟合值回原始时间轴。
+3. 量化评估：在原始历史时间戳上逐点计算 RMSE、MAE 与决定系数 R²，并通过 /api/v1/predict/compare 按 RMSE 升序实时排名。</div>
+
+  <h3>4.3.2 真实数据集四模型精度实测对比与相关性分析</h3>
+  <p>
+    在 <code>Zone_A</code> 真实基准数据（最近 72 点约 1 天拟合窗口，预测未来 12 步）上执行全量实测，四模型均取得了优异的拟合优度，其中 <code>rf</code> 与 <code>ridge</code> 在三项指标上综合表现最佳：
+  </p>
+  <table>
+    <thead>
+      <tr>
+        <th style="width: 16%;">气象指标</th>
+        <th style="width: 21%;">随机森林 (<code>rf</code>)</th>
+        <th style="width: 21%;">滞后岭回归 (<code>ridge</code>)</th>
+        <th style="width: 21%;">多项式+日周期 (<code>poly</code>)</th>
+        <th style="width: 21%;">Holt 阻尼平滑 (<code>holt</code>)</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="center"><strong>温度 (℃)</strong></td>
+        <td class="num"><strong>R² = 0.962</strong><br/>RMSE 0.244 · MAE 0.168</td>
+        <td class="num">R² = 0.912<br/>RMSE 0.373 · MAE 0.270</td>
+        <td class="num">R² = 0.866<br/>RMSE 0.460 · MAE 0.407</td>
+        <td class="num">R² = 0.883<br/>RMSE 0.430 · MAE 0.239</td>
+      </tr>
+      <tr>
+        <td class="center"><strong>大气压强 (hPa)</strong></td>
+        <td class="num"><strong>R² = 0.964</strong><br/>RMSE 0.273 · MAE 0.179</td>
+        <td class="num">R² = 0.924<br/>RMSE 0.397 · MAE 0.299</td>
+        <td class="num">R² = 0.939<br/>RMSE 0.356 · MAE 0.288</td>
+        <td class="num">R² = 0.903<br/>RMSE 0.450 · MAE 0.307</td>
+      </tr>
+      <tr>
+        <td class="center"><strong>相对湿度 (%)</strong></td>
+        <td class="num"><strong>R² = 0.880</strong><br/>RMSE 3.485 · MAE 2.671</td>
+        <td class="num">R² = 0.772<br/>RMSE 4.803 · MAE 3.560</td>
+        <td class="num">R² = 0.697<br/>RMSE 5.533 · MAE 4.358</td>
+        <td class="num">R² = 0.584<br/>RMSE 6.486 · MAE 5.222</td>
+      </tr>
+    </tbody>
+  </table>
+  <p>
+    <strong>多参数关联与复合告警实测</strong>：在 215–239 条三参数对齐窗口上，<code>correlation.py</code> 经 <code>scipy.stats.pearsonr</code> 实测温度与相对湿度呈强负相关（<code>r = -0.78</code>），温度与气压呈显著负相关（<code>r = -0.40</code>），并自动检出窗口内“低气压 + 高湿”天气突变前兆出现频次与占比。<code>AlertEngine</code> 使用 <code>OrderedDict</code> 维护有界滑动时间桶并对已触发的 <code>(zone_id, timestamp, rule_code)</code> 复合告警做去重，杜绝同刻第三项指标到达时重复报警。
+  </p>
+</section>
+
+<section>
+  <div class="figure">
+    <div class="figure-frame">
+      <img src="assets/processor_monitor.png" alt="数据处理端 /monitor 实机联调监控界面" />
+    </div>
+    <div class="figure-caption">图 4 数据处理端（<code>/monitor</code>）实机联调监控界面：展示 MQTT 在线状态、SQLite 入库与脏数据清洗计数、SVG 三线拟合预测图（RF <code>R² = 0.967</code>）、四模型实时精度对比表、3×3 皮尔逊热力矩阵及告警流</div>
+  </div>
+
+  <h2>4.4 订阅与交互可视化大屏详细设计（模块 D · <code>subscriber/</code>）</h2>
+  <p>
+    模块 D 基于 <code>React 19 + TypeScript + Vite + ECharts 6 + mqtt.js 5</code> 构建，采用侧边导航与多卡片工作区布局，并借助 <code>vite-plugin-singlefile</code> 支持打包为单个离线 HTML 文件（<code>dist/index.html</code>，1.15 MB），在无 Node 环境的任意演示电脑上双击即可运行。
+  </p>
+  <table>
+    <thead>
+      <tr>
+        <th style="width: 24%;">前端核心模块</th>
+        <th style="width: 28%;">关键导出与状态</th>
+        <th style="width: 48%;">内部交互与双通道协调机制</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><code>src/useMonitor.ts</code></td>
+        <td><code>useMonitor(conn, filters, zone, metric)</code></td>
+        <td>统一编排 MQTT over WebSocket（<code>:9001</code>）与 Processor REST API（<code>:8000</code>）双通道：动态比对 <code>filters</code> 差集调用 <code>subscribe</code>/<code>unsubscribe</code> 并测量订阅 RTT 延迟；每 5 秒并行轮询 5 个分析接口并与实时 MQTT 告警按 <code>(zone_id, timestamp, message)</code> 去重合并。</td>
+      </tr>
+      <tr>
+        <td><code>src/data.ts</code></td>
+        <td><code>matches(filter, topic)</code><br/><code>parsePoints(payload)</code></td>
+        <td>直接引入 <code>shared/zones.json</code> 共享区域配置；实现 MQTT <code>+</code>/<code>#</code> 通配符前端本地过滤及空值安全解析；内置独立 Mock 演示模式用于断网兜底。</td>
+      </tr>
+      <tr>
+        <td><code>src/components/Trend.tsx</code></td>
+        <td><code>&lt;Trend data unit /&gt;</code></td>
+        <td>基于 ECharts Canvas 渲染历史实测实线（含面积渐变）与未来 12 步预测虚线，集成鼠标滚轮与底部滑块双向 <code>dataZoom</code> 缩放及逐点 Tooltip。</td>
+      </tr>
+      <tr>
+        <td><code>src/main.tsx</code> &amp;<br/><code>public/campus_map.svg</code></td>
+        <td><code>&lt;Board /&gt;</code>, <code>&lt;App /&gt;</code><br/><code>__MAP__</code> 内联离线底图</td>
+        <td>将嘉定校区离线 SVG 平面图直接内联进构建产物，按 <code>zones.json</code> 坐标渲染 3 站实时告警色标与离线状态；右上角弹窗支持一键切换模拟/真实模式及配置局域网 IP。</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="figure">
+    <div class="figure-frame">
+      <img src="assets/subscriber_live.png" alt="订阅端 React 大屏真四端联调实时运行截图" />
+    </div>
+    <div class="figure-caption">图 5 订阅端（React）真四端全链路实机联调界面：直连真实 Broker 与 Processor（<code>MQTT 已连接</code> / <code>API 已连接</code>，订阅延迟 <code>5 ms</code>，真实预测 <code>RMSE 0.49 ℃ / R² 0.878</code>、嘉定校区地图联动与 72 组实时相关性热力图）</div>
+  </div>
+</section>
+
+<!-- ==================== SECTION 5: DEPLOYMENT & TESTING ==================== -->
+<section>
+  <h1>5 软件部署、使用与全链路联调验收说明</h1>
+
+  <h2>5.1 环境依赖与单机 / 局域网多机部署步骤</h2>
+  <p>
+    答辩现场可通过手机热点组建局域网（所有演示电脑连接同一热点，记录主机 A 的局域网 IPv4 地址，如 <code>192.168.x.x</code>，并放行 <code>1883</code>、<code>9001</code>、<code>8000</code> 端口防火墙），按以下顺序在 1 分钟内完成四端启动：
+  </p>
+  <div class="code-block"><span class="code-tag">DEPLOY</span># 步骤 1：主机 A 启动 MQTT Broker（TCP 1883 + WebSocket 9001）
+./broker/start_broker_mac.sh              # macOS（自动探测 Homebrew 路径并打印局域网 IP）
+broker\start_broker_win.bat               # Windows
+
+# 步骤 2：主机 A 或主机 C 启动数据处理与预测引擎（Processor）
+cd processor
+python3 -m venv .venv &amp;&amp; .venv/bin/pip install -r requirements.txt
+.venv/bin/python main.py --broker &lt;主机A_IP&gt; --port 8000
+# 浏览器打开 http://&lt;Processor_IP&gt;:8000/monitor 查看数据处理端独立监控台
+# （如需离线单机演示，可附加 --seed-demo 参数自动预载三区样本）
+
+# 步骤 3：主机 C 打开订阅与可视化大屏（Subscriber）
+# 方式一（推荐现场零依赖）：直接用浏览器打开已构建的单文件 subscriber/dist/index.html
+# 方式二（开发模式）：cd subscriber &amp;&amp; pnpm install &amp;&amp; pnpm run dev  → 访问 http://localhost:5173
+# 点击右上角「连接设置」，取消勾选「模拟演示模式」，填入 ws://&lt;主机A_IP&gt;:9001 与 http://&lt;Processor_IP&gt;:8000
+
+# 步骤 4：主机 B 启动数据发布端桌面程序（Publisher）
+cd publisher
+pip install -r requirements.txt
+python main.py                            # 或双击 PyInstaller 打包产物直接运行
+# 填入 Broker IP、端口 1883，点击「连接」→ 勾选 Zone_A/B/C 与温湿压 → 选择倍速并点击「开始」</div>
+
+  <h3>可执行文件打包命令（交付准备）</h3>
+  <ul>
+    <li><strong>发布端打包</strong>：在目标演示系统执行 <code>pyinstaller publisher/publisher.spec</code>，输出目录包含内置 <code>shared/zones.json</code> 与三区样本，双击即可运行。</li>
+    <li><strong>处理端打包</strong>：在 <code>processor/</code> 目录执行 <code>pyinstaller build.spec</code>，产物位于 <code>processor/dist/microclimate-processor/</code>。</li>
+    <li><strong>订阅端打包</strong>：在 <code>subscriber/</code> 目录执行 <code>pnpm run build</code>（或 <code>npm run build</code>），输出单一离线文件 <code>subscriber/dist/index.html</code>（已构建验证通过）。</li>
+  </ul>
+
+  <h2>5.2 自动化自测与四端全链路实机联调报告（T01–T08）</h2>
+  <p>
+    在 2026 年 12 月 19 日合并四端最终代码（<code>main</code> 分支 <code>ac0c8d4</code>）后，项目组在真实 Mosquitto <code>2.1.4</code> 环境下完整执行了自动化单元测试、双通道回放自测、LWT 遗嘱自测与真四端活流联调，核心验收结果如下表所示：
+  </p>
+  <table>
+    <thead>
+      <tr>
+        <th style="width: 10%;">验收编号</th>
+        <th style="width: 24%;">测试项与覆盖模块</th>
+        <th style="width: 12%;">结果</th>
+        <th style="width: 54%;">实测定量证据与核对记录</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="center"><strong>T01</strong></td>
+        <td>TCP / WebSocket 双协议转发<br/>(模块 A、D)</td>
+        <td class="center"><span class="status-pill">通过 PASS</span></td>
+        <td><code>self_check.py --interval 0.05</code> 实测：TCP 与 WS 独立订阅端均精确接收 <strong>1,800 条</strong>读数、0 重复，QoS 1 校验通过；前端实时订阅 RTT 延迟 <code>3–5 ms</code>。</td>
+      </tr>
+      <tr>
+        <td class="center"><strong>T02</strong></td>
+        <td>三区发布端加载与逐帧确认<br/>(模块 B → A → C)</td>
+        <td class="center"><span class="status-pill">通过 PASS</span></td>
+        <td><code>publisher.data_loader</code> 加载三区 73,998 条（147 空值）无误；<code>MqttSession</code> 建立 3 独立连接并完成 235 帧（2,115 条读数）QoS 1 ACK 推送与正常下线。</td>
+      </tr>
+      <tr>
+        <td class="center"><strong>T03–T04</strong></td>
+        <td>脏数据清洗、幂等入库与告警<br/>(模块 C、D)</td>
+        <td class="center"><span class="status-pill">通过 PASS</span></td>
+        <td>200 轮实测 SQLite 精确入库 <strong>1,797 条</strong>、清洗 <strong>3 条</strong>空气压（<code>2014-02-15T00:00:00</code>）；<strong>656 条</strong>告警在 TCP/WS/SQLite 三端 100% 一致，第 8 轮 <code>STORM_PRECURSOR</code> 命中；CSV 导出核对无误。</td>
+      </tr>
+      <tr>
+        <td class="center"><strong>T05</strong></td>
+        <td>四模型拟合预测与相关性<br/>(模块 C、D)</td>
+        <td class="center"><span class="status-pill">通过 PASS</span></td>
+        <td><code>pytest</code> 5/5 全部通过（0 警告）；实测温度四模型 <code>R² = 0.866–0.967</code>、气压 <code>0.903–0.964</code>；前端真实显示 <code>RMSE 0.49 ℃ / R² 0.878</code> 及 3×3 皮尔逊热力矩阵（无任何占位提示）。</td>
+      </tr>
+      <tr>
+        <td class="center"><strong>T06</strong></td>
+        <td>LWT 异常掉线遗嘱与重启<br/>(模块 A、B、D)</td>
+        <td class="center"><span class="status-pill">通过 PASS</span></td>
+        <td><code>self_check.py --lwt</code> 实测通过：强杀发布进程后 WS 订阅端立即收到 <code>offline</code> 遗嘱、新 TCP 订阅端收到 Retained <code>offline</code>，重启后自动恢复 <code>online</code> 并续传。</td>
+      </tr>
+      <tr>
+        <td class="center"><strong>T07</strong></td>
+        <td>动态订阅、地图切换与前端零错<br/>(模块 D)</td>
+        <td class="center"><span class="status-pill">通过 PASS</span></td>
+        <td>浏览器真实联调验证：取消/重新勾选 <code>气压</code> 正常生效；点击嘉定校区地图 <code>生态温室 (Zone_B)</code> 联动全部面板；全流程 <strong>0 控制台错误、0 HTTP ≥ 400 请求</strong>。</td>
+      </tr>
+      <tr>
+        <td class="center"><strong>T08</strong></td>
+        <td>跨平台兼容与双机局域网实测<br/>(全组)</td>
+        <td class="center"><span class="status-pill">通过 PASS</span></td>
+        <td>已完成 macOS（服务端主机 A）与另一台电脑（客户端主机 B）双机局域网实测：跨机实时流、四模型拟合预测、地图切换、动态退订及断连/离线遗嘱恢复全部验证通过；交付打包按课程 <code>.rar</code> 规范执行。</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>5.3 现场答辩演示流程与常见问题排查</h2>
+  <h3>3–5 分钟安楼 A210 现场演示推荐节奏</h3>
+  <ol>
+    <li><strong>开场展示拓扑（30 秒）</strong>：说明手机热点局域网内四端部署位置（主机 A Broker+Processor、主机 B Publisher、主机 C Subscriber 大屏）。</li>
+    <li><strong>实时流与地理交互（90 秒）</strong>：主机 B 勾选 <code>Zone_A/B/C</code> 按 <code>5×</code> 倍速发包，主机 C 大屏展示消息计数跳动、嘉定校区地图点选切换监测站，并现场取消勾选 <code>气压</code> 演示动态退订生效。</li>
+    <li><strong>核心算法与数据处理端 GUI（90 秒）</strong>：切换至 Processor <code>/monitor</code> 控制台，展示 SQLite 有效入库数、空值清洗数，一键切换 <code>rf / ridge / poly / holt</code> 对比拟合曲线与 <code>RMSE / R²</code>，展示温-湿-压相关性热力图与“低气压+高湿”复合告警，顺手点一下「导出 CSV」。</li>
+    <li><strong>异常断连容错彩排（30 秒）</strong>：强行关闭主机 B 发布端窗口（或断开 Wi-Fi），演示地图对应监测站立刻变灰显示 <code>离线</code>（LWT 遗嘱生效），重新启动后自动恢复 <code>在线</code>。</li>
+  </ol>
+  <h3>现场应急排查清单</h3>
+  <ul>
+    <li><strong>端口冲突</strong>：若本机 <code>8000</code> 端口已被其他服务占用，可在启动 Processor 时指定 <code>--port 8001</code>，并在 Subscriber 连接设置中同步改为 <code>http://&lt;IP&gt;:8001</code>（本次实机联调已验证此方案完全无碍）。</li>
+    <li><strong>跨机连不通 Broker / API</strong>：检查主机 A 防火墙是否放行入站 TCP <code>1883</code>、<code>9001</code>、<code>8000</code>，并确认所有电脑连接同一热点且处于同一子网。</li>
+    <li><strong>网络极端故障兜底</strong>：Processor 支持 <code>--seed-demo</code> 离线载入真实样本演示全部算法与图表；Subscriber 连接设置内置「模拟演示模式」开关，确保任何突发情况下均可顺畅演示界面交互。</li>
+  </ul>
+</section>
+
+</body>
+</html>
