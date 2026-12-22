@@ -316,36 +316,36 @@
         <td class="center">V1.0</td>
         <td class="center">初稿</td>
         <td>确定四端分布式总体架构、原始 116 行 NDJSON 数据体检结论、MQTT 主题树、SQLite 三表结构与 REST API 唯一接口契约。</td>
-        <td class="center">全体成员<br/>(A/B/C/D)</td>
+        <td class="center nowrap">林煜程 / 王子墨<br/>王天宇 / 卜天</td>
         <td class="center num nowrap">2026-12-11</td>
-        <td class="center nowrap">模块 A</td>
+        <td class="center nowrap">林煜程</td>
       </tr>
       <tr>
         <td class="center num nowrap">2026-12-13</td>
         <td class="center">V1.1</td>
         <td class="center">修订</td>
         <td>完成 Mosquitto 双协议配置与 200 轮单机自测基线，完成模块 C 四模型时序拟合预测、皮尔逊相关性分析、复合告警引擎与 <code>/monitor</code> 离线控制台。</td>
-        <td class="center">模块 A<br/>模块 C</td>
+        <td class="center nowrap">王子墨<br/>林煜程</td>
         <td class="center num nowrap">2026-12-13</td>
-        <td class="center nowrap">模块 C</td>
+        <td class="center nowrap">林煜程</td>
       </tr>
       <tr>
         <td class="center num nowrap">2026-12-18</td>
         <td class="center">V1.2</td>
         <td class="center">修订</td>
         <td>合入模块 D（React + TypeScript + ECharts 可视化大屏与嘉定校区离线地图）与模块 B（PyQt6 三区独立 LWT 回放发布端），完成单文件前端构建与桌面端打包配置。</td>
-        <td class="center">模块 B<br/>模块 D</td>
+        <td class="center nowrap">王天宇<br/>卜天</td>
         <td class="center num nowrap">2026-12-18</td>
-        <td class="center nowrap">模块 D</td>
+        <td class="center nowrap">林煜程</td>
       </tr>
       <tr>
-        <td class="center num nowrap">2026-12-19</td>
+        <td class="center num nowrap">2026-12-21</td>
         <td class="center">V1.3</td>
         <td class="center">终稿</td>
-        <td>完成四端全链路实机联调（B→A→C→D），修复 Python 3.9 与 macOS 跨平台兼容细节，替换文档历史占位描述为真实预测精度、相关性数据与三端运行截图，评审定稿。</td>
-        <td class="center">全体成员<br/>(A/B/C/D)</td>
-        <td class="center num nowrap">2026-12-19</td>
-        <td class="center nowrap">全体</td>
+        <td>完成四端全链路单机与双机局域网实测（<code>T01–T08</code> 全通过），修复跨平台兼容细节，替换文档历史占位描述为真实预测精度、相关性数据与三端运行截图，评审定稿。</td>
+        <td class="center nowrap">林煜程 / 王子墨<br/>王天宇 / 卜天</td>
+        <td class="center num nowrap">2026-12-21</td>
+        <td class="center nowrap">林煜程</td>
       </tr>
     </tbody>
   </table>
@@ -363,31 +363,31 @@
     </thead>
     <tbody>
       <tr>
-        <td class="center"><strong>模块 A（组长）</strong></td>
-        <td class="center">成员 1（待填）</td>
-        <td class="center"><code>broker/</code><br/><code>shared/</code><br/><code>docs/</code></td>
-        <td>总体架构与接口契约维护、Eclipse Mosquitto 双协议部署脚本、多区域数据生成、自动化验收脚本（<code>self_check.py</code>）与文档归档。</td>
+        <td class="center"><strong>组长 · 模块 C</strong></td>
+        <td class="center nowrap"><strong>林煜程</strong><br/><span class="num">2452650</span></td>
+        <td class="center"><code>processor/</code><br/>总体统筹联调</td>
+        <td>总体架构统筹、局域网全链路联调与交付归档；负责数据处理与清洗、SQLite WAL 持久化、四模型时序拟合预测、皮尔逊相关性、单指标/复合告警引擎、REST API 与 <code>/monitor</code> 控制台。</td>
+        <td class="num">100 分</td>
+      </tr>
+      <tr>
+        <td class="center"><strong>模块 A</strong></td>
+        <td class="center nowrap"><strong>王子墨</strong><br/><span class="num">2454272</span></td>
+        <td class="center"><code>broker/</code><br/><code>shared/</code><br/><code>docs/review/</code></td>
+        <td>Eclipse Mosquitto 双协议部署脚本与局域网配置、自动化双通道回放与 LWT 遗嘱自测脚本（<code>self_check.py</code>）及系统需求/设计/使用评审稿起草。</td>
         <td class="num">100 分</td>
       </tr>
       <tr>
         <td class="center"><strong>模块 B</strong></td>
-        <td class="center">成员 2（待填）</td>
+        <td class="center nowrap"><strong>王天宇</strong><br/><span class="num">2451491</span></td>
         <td class="center"><code>publisher/</code></td>
-        <td>PyQt6 发布端桌面图形界面、NDJSON 乱序解析与空值保留、三区独立 MQTT 连接与 LWT 离线遗嘱、倍速/单步/暂停控制及 PyInstaller 打包。</td>
-        <td class="num">100 分</td>
-      </tr>
-      <tr>
-        <td class="center"><strong>模块 C</strong></td>
-        <td class="center">成员 3（待填）</td>
-        <td class="center"><code>processor/</code></td>
-        <td>MQTT 通配符订阅与脏数据清洗、SQLite WAL 持久化、四模型非均匀时序拟合预测、皮尔逊相关性分析、单指标/复合告警引擎、REST API 与 <code>/monitor</code> 控制台。</td>
+        <td>PyQt6 发布端桌面图形界面、NDJSON 乱序解析与空值保留、三区独立 MQTT 连接与 LWT 离线遗嘱、倍速/单步/暂停控制及 PyInstaller 打包配置。</td>
         <td class="num">100 分</td>
       </tr>
       <tr>
         <td class="center"><strong>模块 D</strong></td>
-        <td class="center">成员 4（待填）</td>
+        <td class="center nowrap"><strong>卜天</strong><br/><span class="num">2350939</span></td>
         <td class="center"><code>subscriber/</code></td>
-        <td>React + TypeScript + ECharts + mqtt.js 订阅端大屏、动态 Topic 订阅与延迟统计、嘉定校区离线 SVG 地图交互、预测双曲线、相关性热力图与告警弹窗。</td>
+        <td>React + TypeScript + ECharts + mqtt.js 订阅端大屏、动态 Topic 订阅与延迟统计、嘉定校区离线 SVG 地图交互、预测双曲线、相关性热力图与单文件离线构建。</td>
         <td class="num">100 分</td>
       </tr>
     </tbody>
@@ -418,15 +418,15 @@
     <li class="toc-item lvl1"><span>4 四大模块详细设计与核心算法</span><span class="toc-dots"></span><span class="toc-page">8</span></li>
     <li class="toc-item lvl2"><span>4.1 消息代理与共享基础设施（模块 A）</span><span class="toc-dots"></span><span class="toc-page">8</span></li>
     <li class="toc-item lvl2"><span>4.2 数据采集与发布端详细设计（模块 B）</span><span class="toc-dots"></span><span class="toc-page">9</span></li>
-    <li class="toc-item lvl2"><span>4.3 数据处理、预测与告警引擎详细设计（模块 C）</span><span class="toc-dots"></span><span class="toc-page">10</span></li>
+    <li class="toc-item lvl2"><span>4.3 数据处理、预测与告警引擎详细设计（模块 C）</span><span class="toc-dots"></span><span class="toc-page">9</span></li>
     <li class="toc-item lvl3"><span>4.3.1 非均匀时间轴四模型拟合与预测算法</span><span class="toc-dots"></span><span class="toc-page">10</span></li>
-    <li class="toc-item lvl3"><span>4.3.2 真实数据集四模型精度实测对比与相关性分析</span><span class="toc-dots"></span><span class="toc-page">11</span></li>
-    <li class="toc-item lvl2"><span>4.4 订阅与交互可视化大屏详细设计（模块 D）</span><span class="toc-dots"></span><span class="toc-page">12</span></li>
+    <li class="toc-item lvl3"><span>4.3.2 真实数据集四模型精度实测对比与相关性分析</span><span class="toc-dots"></span><span class="toc-page">10</span></li>
+    <li class="toc-item lvl2"><span>4.4 订阅与交互可视化大屏详细设计（模块 D）</span><span class="toc-dots"></span><span class="toc-page">11</span></li>
 
-    <li class="toc-item lvl1"><span>5 软件部署、使用与全链路联调验收说明</span><span class="toc-dots"></span><span class="toc-page">13</span></li>
-    <li class="toc-item lvl2"><span>5.1 环境依赖与单机 / 局域网多机部署步骤</span><span class="toc-dots"></span><span class="toc-page">13</span></li>
-    <li class="toc-item lvl2"><span>5.2 自动化自测与四端全链路实机联调报告（T01–T08）</span><span class="toc-dots"></span><span class="toc-page">14</span></li>
-    <li class="toc-item lvl2"><span>5.3 现场答辩演示流程与常见问题排查</span><span class="toc-dots"></span><span class="toc-page">15</span></li>
+    <li class="toc-item lvl1"><span>5 软件部署、使用与全链路联调验收说明</span><span class="toc-dots"></span><span class="toc-page">12</span></li>
+    <li class="toc-item lvl2"><span>5.1 环境依赖与单机 / 局域网多机部署步骤</span><span class="toc-dots"></span><span class="toc-page">12</span></li>
+    <li class="toc-item lvl2"><span>5.2 自动化自测与四端全链路实机联调报告（T01–T08）</span><span class="toc-dots"></span><span class="toc-page">13</span></li>
+    <li class="toc-item lvl2"><span>5.3 现场答辩演示流程与常见问题排查</span><span class="toc-dots"></span><span class="toc-page">14</span></li>
   </ul>
 </section>
 
